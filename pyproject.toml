@@ -1,0 +1,32 @@
+[project]
+name = "wikilm"
+version = "0.1.0"
+description = "Small language models trained from scratch on English Wikipedia"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Victor Davillé" }]
+dependencies = [
+    "huggingface-hub>=0.25",
+    "numpy>=2.0",
+    "pyarrow>=17",
+    "tokenizers>=0.20",
+    "tqdm>=4.66",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

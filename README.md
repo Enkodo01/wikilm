@@ -1,0 +1,35 @@
+# wikilm
+
+Small language models trained from scratch on English Wikipedia.
+
+This repository builds a language model piece by piece, starting from a GPT-2 style architecture, with the goal of understanding how recent LLMs work. After cleaning, English Wikipedia is only about 4B tokens, so models trained on it see the same data several times, which makes it a useful setting to study the data-constrained regime.
+
+## Data
+
+The source is the November 2023 dump from [wikimedia/wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) (`20231101.en`).
+
+Cleaning is kept simple: disambiguation pages, articles under 500 characters and exact duplicates are removed, and each article is cut at its first trailing section (See also, References, External links...). Train, validation and test are split by article.
+
+| Split | Articles | Tokens |
+|---|---:|---:|
+| train | 4,377,461 | 4.04B |
+| val | 12,949 | 11.8M |
+| test | 13,069 | 11.9M |
+
+Short articles make up about a quarter of the pages but only 3% of the text, mostly generated stubs like "X is a commune in ...". More numbers are in [`experiments/data_stats.json`](experiments/data_stats.json).
+
+The tokenizer is a byte-level BPE with 32,768 tokens, trained on 2 GB of the train split with the GPT-4 split pattern. It averages 4.2 bytes per token and is stored in [`tokenizer/`](tokenizer).
+
+## Setup
+
+```bash
+uv sync
+bash scripts/prepare_data.sh
+uv run pytest
+```
+
+Data preparation takes about an hour on a laptop and needs around 26 GB of disk.
+
+## License
+
+Code under MIT. Wikipedia content is under CC BY-SA 4.0.
