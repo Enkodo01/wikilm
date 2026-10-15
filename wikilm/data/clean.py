@@ -100,8 +100,9 @@ def process_file(task: tuple[int, Path], out_dir: Path, num_buckets: int) -> Cou
     file_index, path = task
     counts = Counter()
     rows: dict[str, list] = {}
-    batches = pq.ParquetFile(path).iter_batches(columns=["id", "title", "text"], batch_size=10_000)
-    articles = (row for b in batches for row in zip(*(c.to_pylist() for c in b.columns)))
+    columns = ["id", "title", "text"]
+    batches = pq.ParquetFile(path).iter_batches(columns=columns, batch_size=10_000)
+    articles = (row for b in batches for row in zip(*b.to_pydict().values(), strict=True))
     for row, (id_, title, text) in enumerate(articles):
         counts["raw"] += 1
         if is_disambiguation(title, text):
@@ -117,7 +118,7 @@ def process_file(task: tuple[int, Path], out_dir: Path, num_buckets: int) -> Cou
         )
 
     for target, kept in rows.items():
-        ids, titles, texts, hashes, srcs = zip(*kept)
+        ids, titles, texts, hashes, srcs = zip(*kept, strict=True)
         part = pa.table({
             "id": ids,
             "title": titles,

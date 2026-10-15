@@ -11,11 +11,16 @@ dependencies = [
     "numpy>=2.0",
     "pyarrow>=17",
     "tokenizers>=0.20",
+    "torch>=2.14.1",
     "tqdm>=4.66",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "transformers>=5.20.0",
+]
 
 [build-system]
 requires = ["hatchling"]
