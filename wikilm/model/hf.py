@@ -2,6 +2,7 @@
 
 import torch
 
+from wikilm.data.tokenizer import WikiTokenizer
 from wikilm.model.gpt import GPT
 
 # HF name suffix -> our name suffix, per block
@@ -39,3 +40,9 @@ def load_gpt2(name: str = "gpt2") -> GPT:
     with torch.no_grad():
         model.load_state_dict(state, strict=True)
     return model
+
+
+def load_gpt2_tokenizer(name: str = "gpt2") -> WikiTokenizer:
+    from tokenizers import Tokenizer
+
+    return WikiTokenizer(Tokenizer.from_pretrained(name), eos_token="<|endoftext|>")

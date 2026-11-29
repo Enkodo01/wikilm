@@ -40,10 +40,11 @@ def train_tokenizer(texts: Iterator[str], vocab_size: int) -> Tokenizer:
 
 
 class WikiTokenizer:
-    def __init__(self, tok: Tokenizer):
+    def __init__(self, tok: Tokenizer, eos_token: str = "<|eos|>"):
         self.tok = tok
         self.vocab_size = tok.get_vocab_size()
-        self.bos_id, self.eos_id, self.mask_id = (tok.token_to_id(t) for t in SPECIAL_TOKENS)
+        self.bos_id, self.mask_id = tok.token_to_id("<|bos|>"), tok.token_to_id("<|mask|>")
+        self.eos_id = tok.token_to_id(eos_token)
 
     @classmethod
     def from_file(cls, path: Path = TOKENIZER_PATH) -> "WikiTokenizer":
@@ -61,7 +62,7 @@ class WikiTokenizer:
     def token_bytes(self) -> np.ndarray:
         """UTF-8 byte length of each token, 0 for special tokens. Used for bits-per-byte."""
         lengths = np.zeros(self.vocab_size, dtype=np.int32)
-        specials = set(SPECIAL_TOKENS)
+        specials = {t.content for t in self.tok.get_added_tokens_decoder().values()}
         for i in range(self.vocab_size):
             t = self.tok.id_to_token(i)
             # Byte-level BPE maps each byte to one printable character.

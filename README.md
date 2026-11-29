@@ -20,6 +20,16 @@ Short articles make up about a quarter of the pages but only 3% of the text, mos
 
 The tokenizer is a byte-level BPE with 32,768 tokens, trained on 2 GB of the train split with the GPT-4 split pattern. It averages 4.2 bytes per token and is stored in [`tokenizer/`](tokenizer).
 
+## Evaluation
+
+Models are compared in bits per byte on the validation split: the summed loss is divided by the number of UTF-8 bytes of text, so the result does not depend on the tokenizer. The split is read in non-overlapping windows of 1024 tokens.
+
+As a reference, the original GPT-2 (124M) gets 1.094 bpb on the same text, tokenized with its own vocabulary ([`experiments/gpt2_val_bpb.json`](experiments/gpt2_val_bpb.json)). WebText excluded Wikipedia, so GPT-2 never saw these articles directly.
+
+```bash
+uv run python -m wikilm.evaluate --gpt2
+```
+
 ## Setup
 
 ```bash
