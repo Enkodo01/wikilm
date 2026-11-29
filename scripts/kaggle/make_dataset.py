@@ -1,6 +1,7 @@
 """Build a Kaggle dataset folder with a train subset, the val split and the tokenizer.
 
-Files are hard links, so no extra disk space is used. Upload with:
+Files are hard links, so no extra disk space is used. Upload the folder through
+the Kaggle website, or with the CLI when --user is given:
     kaggle datasets create -p data/kaggle/wikilm-1b
 """
 
@@ -30,7 +31,7 @@ def link_split(src: Path, dst: Path, max_shards: int | None = None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--user", required=True, help="Kaggle username")
+    parser.add_argument("--user", help="Kaggle username, only needed for the CLI upload")
     parser.add_argument("--train-shards", type=int, default=10)
     parser.add_argument("--tokens-dir", type=Path, default=DATA_DIR / "tokens")
     parser.add_argument("--out", type=Path, default=DATA_DIR / "kaggle" / "wikilm-1b")
@@ -39,12 +40,13 @@ def main():
     link_split(args.tokens_dir / "train", args.out / "train", args.train_shards)
     link_split(args.tokens_dir / "val", args.out / "val")
     shutil.copy(TOKENIZER_PATH, args.out / TOKENIZER_PATH.name)
-    metadata = {
-        "title": "wikilm English Wikipedia tokens (1B subset)",
-        "id": f"{args.user}/wikilm-1b",
-        "licenses": [{"name": "CC-BY-SA-4.0"}],
-    }
-    (args.out / "dataset-metadata.json").write_text(json.dumps(metadata, indent=2))
+    if args.user:
+        metadata = {
+            "title": "wikilm English Wikipedia tokens (1B subset)",
+            "id": f"{args.user}/wikilm-1b",
+            "licenses": [{"name": "CC-BY-SA-4.0"}],
+        }
+        (args.out / "dataset-metadata.json").write_text(json.dumps(metadata, indent=2))
     print(f"ready: {args.out}")
 
 

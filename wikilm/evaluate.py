@@ -112,6 +112,7 @@ def main():
     source.add_argument("--ckpt", type=Path, help="checkpoint written by wikilm.train")
     source.add_argument("--gpt2", action="store_true", help="the original OpenAI GPT-2")
     parser.add_argument("--split", default="val")
+    parser.add_argument("--data-dir", type=Path, default=DATA_DIR / "tokens")
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--max-tokens", type=int, default=None)
     parser.add_argument("--device", default="auto")
@@ -126,7 +127,7 @@ def main():
         model = load_gpt2().to(device)
         token_bytes = load_gpt2_tokenizer().token_bytes()
     else:
-        data = TokenShards(DATA_DIR / "tokens" / args.split)
+        data = TokenShards(args.data_dir / args.split)
         model = GPT.from_checkpoint(args.ckpt, device)
         token_bytes = WikiTokenizer.from_file().token_bytes()
 
