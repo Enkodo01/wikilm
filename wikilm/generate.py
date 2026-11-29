@@ -2,9 +2,11 @@
 
 import argparse
 import time
+from pathlib import Path
 
 import torch
 
+from wikilm.data.tokenizer import WikiTokenizer
 from wikilm.model import GPT
 from wikilm.utils import get_device
 
@@ -74,7 +76,9 @@ def generate(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prompt")
-    parser.add_argument("--gpt2", action="store_true", help="use the original OpenAI GPT-2")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--ckpt", type=Path, help="checkpoint written by wikilm.train")
+    source.add_argument("--gpt2", action="store_true", help="the original OpenAI GPT-2")
     parser.add_argument("--max-new-tokens", type=int, default=100)
     parser.add_argument("--temperature", type=float, default=0.8)
     parser.add_argument("--top-k", type=int, default=None)
@@ -85,15 +89,15 @@ def main():
     parser.add_argument("--device", default="auto")
     args = parser.parse_args()
 
-    if not args.gpt2:
-        parser.error("only --gpt2 is supported until a checkpoint format exists")
-    from transformers import GPT2TokenizerFast
+    device = get_device(args.device)
+    if args.gpt2:
+        from wikilm.model.hf import load_gpt2, load_gpt2_tokenizer
 
-    from wikilm.model.hf import load_gpt2
-
-    model = load_gpt2().to(get_device(args.device))
-    tok = GPT2TokenizerFast.from_pretrained("gpt2")
-    prompt = tok.encode(args.prompt)
+        model, tok = load_gpt2().to(device), load_gpt2_tokenizer()
+    else:
+        model, tok = GPT.from_checkpoint(args.ckpt, device), WikiTokenizer.from_file()
+    # In training every article follows an eos, so the prompt reads as the start of one.
+    prompt = [tok.eos_id] + tok.encode(args.prompt)
 
     start = time.perf_counter()
     samples = generate(
@@ -104,7 +108,7 @@ def main():
         top_k=args.top_k,
         top_p=args.top_p,
         num_samples=args.num_samples,
-        eos_id=tok.eos_token_id,
+        eos_id=tok.eos_id,
         seed=args.seed,
         use_cache=not args.no_cache,
     )

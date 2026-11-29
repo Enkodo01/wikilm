@@ -30,6 +30,16 @@ As a reference, the original GPT-2 (124M) gets 1.094 bpb on the same text, token
 uv run python -m wikilm.evaluate --gpt2
 ```
 
+## Training
+
+The baseline uses AdamW with linear warmup and cosine decay, gradient accumulation to a fixed number of tokens per step, and bf16 or fp16 autocast on GPU. The same script runs on one device or several through `torchrun`, and a run resumes from its last checkpoint.
+
+```bash
+uv run python -m wikilm.train --run s-1b --preset s --max-steps 2000
+uv run python -m wikilm.generate --ckpt checkpoints/s-1b/ckpt.pt "The Eiffel Tower"
+uv run python -m wikilm.evaluate --ckpt checkpoints/s-1b/ckpt.pt
+```
+
 ## Setup
 
 ```bash

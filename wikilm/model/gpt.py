@@ -127,6 +127,13 @@ class GPT(nn.Module):
     def from_preset(cls, name: str, **overrides) -> "GPT":
         return cls(GPTConfig(**{**PRESETS[name], **overrides}))
 
+    @classmethod
+    def from_checkpoint(cls, path, device="cpu") -> "GPT":
+        ckpt = torch.load(path, map_location=device, weights_only=True)
+        model = cls(GPTConfig(**ckpt["config"])).to(device)
+        model.load_state_dict(ckpt["model"])
+        return model
+
     @staticmethod
     def _init_weights(module: nn.Module):
         if isinstance(module, nn.Linear):

@@ -13,10 +13,12 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.distributed as dist
 import torch.nn.functional as F
 
 from wikilm.data import DATA_DIR
 from wikilm.data.loader import TokenShards
+from wikilm.data.tokenizer import WikiTokenizer
 from wikilm.model import GPT
 from wikilm.utils import get_device
 
@@ -58,12 +60,18 @@ def evaluate(
     batch_size: int = 8,
     max_tokens: int | None = None,
 ) -> dict:
-    """Special tokens (0 bytes) are left out of both the loss and the byte count."""
+    """Special tokens (0 bytes) are left out of both the loss and the byte count.
+
+    Under torch.distributed each rank takes every world_size-th batch.
+    """
     model.eval()
     device = model.tok_emb.weight.device
+    rank, world = (dist.get_rank(), dist.get_world_size()) if dist.is_initialized() else (0, 1)
     token_bytes = torch.as_tensor(token_bytes, device=device)
     nats, n_bytes, n_tokens = 0.0, 0, 0
-    for x, y in eval_windows(data, model.cfg.seq_len, batch_size, max_tokens):
+    for i, (x, y) in enumerate(eval_windows(data, model.cfg.seq_len, batch_size, max_tokens)):
+        if i % world != rank:
+            continue
         x = torch.from_numpy(x.astype(np.int64)).to(device)
         y = torch.from_numpy(y.astype(np.int64)).to(device)
         logits, _ = model(x)
@@ -73,6 +81,10 @@ def evaluate(
         nats += loss[keep].sum().item()
         n_bytes += nb.sum().item()
         n_tokens += keep.sum().item()
+    if world > 1:
+        totals = torch.tensor([nats, n_bytes, n_tokens], dtype=torch.float64, device=device)
+        dist.all_reduce(totals)
+        nats, n_bytes, n_tokens = totals[0].item(), int(totals[1]), int(totals[2])
     return {
         "loss": nats / n_tokens,
         "bpb": nats / (math.log(2) * n_bytes),
@@ -96,7 +108,9 @@ def gpt2_tokens(split: str) -> TokenShards:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gpt2", action="store_true", help="evaluate the original OpenAI GPT-2")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--ckpt", type=Path, help="checkpoint written by wikilm.train")
+    source.add_argument("--gpt2", action="store_true", help="the original OpenAI GPT-2")
     parser.add_argument("--split", default="val")
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--max-tokens", type=int, default=None)
@@ -104,17 +118,22 @@ def main():
     parser.add_argument("--out", type=Path, default=None, help="write the result as json")
     args = parser.parse_args()
 
-    if not args.gpt2:
-        parser.error("only --gpt2 is supported until a checkpoint format exists")
-    from wikilm.model.hf import load_gpt2, load_gpt2_tokenizer
+    device = get_device(args.device)
+    if args.gpt2:
+        from wikilm.model.hf import load_gpt2, load_gpt2_tokenizer
 
-    data = gpt2_tokens(args.split)
-    model = load_gpt2().to(get_device(args.device))
-    token_bytes = load_gpt2_tokenizer().token_bytes()
+        data = gpt2_tokens(args.split)
+        model = load_gpt2().to(device)
+        token_bytes = load_gpt2_tokenizer().token_bytes()
+    else:
+        data = TokenShards(DATA_DIR / "tokens" / args.split)
+        model = GPT.from_checkpoint(args.ckpt, device)
+        token_bytes = WikiTokenizer.from_file().token_bytes()
 
     start = time.perf_counter()
     result = evaluate(model, data, token_bytes, args.batch_size, args.max_tokens)
-    result = {"model": "gpt2", "split": args.split, **result}
+    name = "gpt2" if args.gpt2 else str(args.ckpt)
+    result = {"model": name, "split": args.split, **result}
     elapsed = time.perf_counter() - start
     print(json.dumps(result, indent=2))
     print(f"{result['tokens'] / elapsed:,.0f} tokens/s")
