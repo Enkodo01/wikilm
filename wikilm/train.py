@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 import os
+import subprocess
 import time
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
@@ -54,6 +55,22 @@ class TrainConfig:
     seed: int = 0
     data_dir: str = str(DATA_DIR / "tokens")
     out_dir: str = "checkpoints"
+
+
+def git_commit() -> str | None:
+    """Commit of the code that runs, with a + suffix when there are local changes."""
+    repo = Path(__file__).resolve().parent.parent
+    try:
+        git = ["git", "-C", str(repo)]
+        sha = subprocess.run([*git, "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+        dirty = subprocess.run(
+            [*git, "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True
+        )
+    except OSError:
+        return None
+    if sha.returncode:
+        return None
+    return sha.stdout.strip() + ("+" if dirty.stdout.strip() else "")
 
 
 def lr_at(step: int, cfg: TrainConfig) -> float:
@@ -170,6 +187,8 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
         print(f"{device}, {dtype}, {cfg.max_steps * cfg.total_batch / 1e6:.0f}M tokens planned")
         if step:
             print(f"resumed at step {step}")
+    # Runs made weeks apart are compared, so each (re)start records its code version.
+    log({"step": step, "commit": git_commit()})
 
     t_last, step_last = time.perf_counter(), step
     while True:

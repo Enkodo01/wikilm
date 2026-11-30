@@ -110,4 +110,4 @@ def test_resumes_checkpoint_made_before_new_fields(data_dir):
         del ckpt["train_config"][key]
     torch.save(ckpt, path)
     history = train(small_config(data_dir, "old"))
-    assert history[0]["step"] > 2
+    assert history[0]["step"] == 2 and "commit" in history[0]
