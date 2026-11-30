@@ -67,9 +67,17 @@ def test_no_weight_decay_on_biases_and_norms():
     assert n == model.num_params()  # the tied embedding is counted once
 
 
-@pytest.mark.parametrize("pos", ["learned", "rope"])
-def test_loss_goes_down(data_dir, pos):
-    history = train(small_config(data_dir, f"learn-{pos}", max_steps=30, pos=pos))
+@pytest.mark.parametrize(
+    "arch",
+    [
+        dict(pos="learned", norm="layer", bias=True),
+        dict(pos="rope", norm="layer", bias=True),
+        dict(pos="rope", norm="rms", bias=False),
+    ],
+    ids=["gpt2", "rope", "rope-rms-nobias"],
+)
+def test_loss_goes_down(data_dir, arch):
+    history = train(small_config(data_dir, "learn", max_steps=30, **arch))
     losses = train_losses(history)
     assert losses[0] == pytest.approx(math.log(V), abs=0.3)
     assert losses[-1] < losses[0] - 3
@@ -92,3 +100,14 @@ def test_refuses_resume_with_other_config(data_dir):
     train(small_config(data_dir, "run"), stop_at=2)
     with pytest.raises(ValueError):
         train(small_config(data_dir, "run", lr=1e-3))
+
+
+def test_resumes_checkpoint_made_before_new_fields(data_dir):
+    train(small_config(data_dir, "old"), stop_at=2)
+    path = data_dir / "ckpt" / "old" / "ckpt.pt"
+    ckpt = torch.load(path, weights_only=True)
+    for key in ("norm", "bias"):
+        del ckpt["train_config"][key]
+    torch.save(ckpt, path)
+    history = train(small_config(data_dir, "old"))
+    assert history[0]["step"] > 2

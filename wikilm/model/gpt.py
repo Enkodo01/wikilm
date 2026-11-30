@@ -18,6 +18,8 @@ class GPTConfig:
     dropout: float = 0.0
     pos: str = "learned"  # "learned" (GPT-2) or "rope"
     rope_base: float = 10000.0
+    norm: str = "layer"  # "layer" (GPT-2) or "rms"
+    bias: bool = True  # biases in linear layers and LayerNorm
 
 
 PRESETS = {
@@ -62,6 +64,28 @@ def rotate(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tenso
     return out.type_as(x)
 
 
+class RMSNorm(nn.Module):
+    """x / rms(x) * weight, without the mean subtraction and shift of LayerNorm."""
+
+    def __init__(self, dim: int, eps: float = 1e-5):
+        super().__init__()
+        self.eps = eps
+        self.weight = nn.Parameter(torch.ones(dim))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # In float32, like LayerNorm under autocast.
+        y = F.rms_norm(x.float(), (x.size(-1),), self.weight.float(), self.eps)
+        return y.type_as(x)
+
+
+def make_norm(cfg: GPTConfig) -> nn.Module:
+    if cfg.norm == "layer":
+        return nn.LayerNorm(cfg.d_model, bias=cfg.bias)
+    if cfg.norm == "rms":
+        return RMSNorm(cfg.d_model)
+    raise ValueError(f"unknown norm {cfg.norm!r}")
+
+
 def attend(q, k, v, offset: int, dropout: float = 0.0) -> torch.Tensor:
     """Causal attention where query i sits at absolute position offset + i."""
     if q.size(2) == 1:
@@ -80,8 +104,8 @@ class CausalSelfAttention(nn.Module):
         self.layer_idx = layer_idx
         self.n_head = cfg.n_head
         self.dropout = cfg.dropout
-        self.qkv = nn.Linear(cfg.d_model, 3 * cfg.d_model)
-        self.proj = nn.Linear(cfg.d_model, cfg.d_model)
+        self.qkv = nn.Linear(cfg.d_model, 3 * cfg.d_model, bias=cfg.bias)
+        self.proj = nn.Linear(cfg.d_model, cfg.d_model, bias=cfg.bias)
 
     def forward(self, x: torch.Tensor, cache: KVCache | None = None, rope=None) -> torch.Tensor:
         B, T, C = x.shape
@@ -103,8 +127,8 @@ class CausalSelfAttention(nn.Module):
 class MLP(nn.Module):
     def __init__(self, cfg: GPTConfig):
         super().__init__()
-        self.fc = nn.Linear(cfg.d_model, 4 * cfg.d_model)
-        self.proj = nn.Linear(4 * cfg.d_model, cfg.d_model)
+        self.fc = nn.Linear(cfg.d_model, 4 * cfg.d_model, bias=cfg.bias)
+        self.proj = nn.Linear(4 * cfg.d_model, cfg.d_model, bias=cfg.bias)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.proj(F.gelu(self.fc(x), approximate="tanh"))
@@ -113,9 +137,9 @@ class MLP(nn.Module):
 class Block(nn.Module):
     def __init__(self, cfg: GPTConfig, layer_idx: int):
         super().__init__()
-        self.ln1 = nn.LayerNorm(cfg.d_model)
+        self.ln1 = make_norm(cfg)
         self.attn = CausalSelfAttention(cfg, layer_idx)
-        self.ln2 = nn.LayerNorm(cfg.d_model)
+        self.ln2 = make_norm(cfg)
         self.mlp = MLP(cfg)
         self.drop = nn.Dropout(cfg.dropout)
 
@@ -141,7 +165,7 @@ class GPT(nn.Module):
             raise ValueError(f"unknown position encoding {cfg.pos!r}")
         self.drop = nn.Dropout(cfg.dropout)
         self.blocks = nn.ModuleList(Block(cfg, i) for i in range(cfg.n_layer))
-        self.ln_f = nn.LayerNorm(cfg.d_model)
+        self.ln_f = make_norm(cfg)
         self.lm_head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
         self.lm_head.weight = self.tok_emb.weight  # weight tying
         self.apply(self._init_weights)

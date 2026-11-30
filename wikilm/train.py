@@ -31,6 +31,8 @@ class TrainConfig:
     run: str = "debug"
     preset: str = "s"
     pos: str = "learned"  # or "rope"
+    norm: str = "layer"  # or "rms"
+    bias: bool = True
     seq_len: int = 1024
     batch_size: int = 16  # sequences per device and micro step
     total_batch: int = 2**19  # tokens per optimizer step, all devices included
@@ -64,7 +66,7 @@ def lr_at(step: int, cfg: TrainConfig) -> float:
 
 
 def make_optimizer(model: GPT, cfg: TrainConfig, device: torch.device) -> torch.optim.AdamW:
-    # Weight decay on matrices and embeddings only, not on biases and LayerNorm gains.
+    # Weight decay on matrices and embeddings only, not on biases and norm gains.
     params = list(model.parameters())
     groups = [
         {"params": [p for p in params if p.dim() >= 2], "weight_decay": cfg.weight_decay},
@@ -113,7 +115,8 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
     token_bytes = WikiTokenizer.from_file().token_bytes()
 
     torch.manual_seed(cfg.seed)
-    model = GPT.from_preset(cfg.preset, seq_len=cfg.seq_len, pos=cfg.pos).to(device)
+    arch = dict(seq_len=cfg.seq_len, pos=cfg.pos, norm=cfg.norm, bias=cfg.bias)
+    model = GPT.from_preset(cfg.preset, **arch).to(device)
     assert model.cfg.vocab_size == train_data.meta["vocab_size"]
     optimizer = make_optimizer(model, cfg, device)
     scaler = torch.amp.GradScaler(device.type, enabled=dtype == torch.float16)
@@ -123,7 +126,8 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
     step = 0
     if ckpt_path.exists():
         ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
-        if ckpt["train_config"] != asdict(cfg):
+        # Fields added after the checkpoint was made take their default value.
+        if {**asdict(TrainConfig()), **ckpt["train_config"]} != asdict(cfg):
             raise ValueError(f"{ckpt_path} was made with another config, pick a new --run")
         model.load_state_dict(ckpt["model"])
         optimizer.load_state_dict(ckpt["optimizer"])
