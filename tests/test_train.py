@@ -67,8 +67,9 @@ def test_no_weight_decay_on_biases_and_norms():
     assert n == model.num_params()  # the tied embedding is counted once
 
 
-def test_loss_goes_down(data_dir):
-    history = train(small_config(data_dir, "learn", max_steps=30))
+@pytest.mark.parametrize("pos", ["learned", "rope"])
+def test_loss_goes_down(data_dir, pos):
+    history = train(small_config(data_dir, f"learn-{pos}", max_steps=30, pos=pos))
     losses = train_losses(history)
     assert losses[0] == pytest.approx(math.log(V), abs=0.3)
     assert losses[-1] < losses[0] - 3

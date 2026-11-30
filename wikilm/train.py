@@ -30,6 +30,7 @@ from wikilm.utils import get_device
 class TrainConfig:
     run: str = "debug"
     preset: str = "s"
+    pos: str = "learned"  # or "rope"
     seq_len: int = 1024
     batch_size: int = 16  # sequences per device and micro step
     total_batch: int = 2**19  # tokens per optimizer step, all devices included
@@ -112,7 +113,7 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
     token_bytes = WikiTokenizer.from_file().token_bytes()
 
     torch.manual_seed(cfg.seed)
-    model = GPT.from_preset(cfg.preset, seq_len=cfg.seq_len).to(device)
+    model = GPT.from_preset(cfg.preset, seq_len=cfg.seq_len, pos=cfg.pos).to(device)
     assert model.cfg.vocab_size == train_data.meta["vocab_size"]
     optimizer = make_optimizer(model, cfg, device)
     scaler = torch.amp.GradScaler(device.type, enabled=dtype == torch.float16)

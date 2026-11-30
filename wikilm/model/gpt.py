@@ -16,6 +16,8 @@ class GPTConfig:
     n_head: int = 12
     d_model: int = 768
     dropout: float = 0.0
+    pos: str = "learned"  # "learned" (GPT-2) or "rope"
+    rope_base: float = 10000.0
 
 
 PRESETS = {
@@ -45,6 +47,21 @@ class KVCache:
         return self.k[layer, :, :, :end], self.v[layer, :, :, :end]
 
 
+def rope_tables(cfg: GPTConfig) -> tuple[torch.Tensor, torch.Tensor]:
+    """cos and sin of the angle pos * theta_i, shape (seq_len, head_dim / 2)."""
+    head_dim = cfg.d_model // cfg.n_head
+    theta = cfg.rope_base ** (-torch.arange(0, head_dim, 2, dtype=torch.float64) / head_dim)
+    angles = torch.outer(torch.arange(cfg.seq_len, dtype=torch.float64), theta)
+    return angles.cos().float(), angles.sin().float()
+
+
+def rotate(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    """Rotates each pair of coordinates (i, i + head_dim/2) of x by its angle."""
+    x1, x2 = x.float().chunk(2, dim=-1)
+    out = torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
+    return out.type_as(x)
+
+
 def attend(q, k, v, offset: int, dropout: float = 0.0) -> torch.Tensor:
     """Causal attention where query i sits at absolute position offset + i."""
     if q.size(2) == 1:
@@ -66,11 +83,14 @@ class CausalSelfAttention(nn.Module):
         self.qkv = nn.Linear(cfg.d_model, 3 * cfg.d_model)
         self.proj = nn.Linear(cfg.d_model, cfg.d_model)
 
-    def forward(self, x: torch.Tensor, cache: KVCache | None = None) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, cache: KVCache | None = None, rope=None) -> torch.Tensor:
         B, T, C = x.shape
         q, k, v = self.qkv(x).split(C, dim=2)
         # (B, T, C) -> (B, n_head, T, head_dim)
         q, k, v = (t.view(B, T, self.n_head, -1).transpose(1, 2) for t in (q, k, v))
+        if rope is not None:
+            # Keys are rotated before they enter the cache, so they are never touched again.
+            q, k = rotate(q, *rope), rotate(k, *rope)
         offset = 0
         if cache is not None:
             offset = cache.pos
@@ -99,8 +119,8 @@ class Block(nn.Module):
         self.mlp = MLP(cfg)
         self.drop = nn.Dropout(cfg.dropout)
 
-    def forward(self, x: torch.Tensor, cache: KVCache | None = None) -> torch.Tensor:
-        x = x + self.drop(self.attn(self.ln1(x), cache))
+    def forward(self, x: torch.Tensor, cache: KVCache | None = None, rope=None) -> torch.Tensor:
+        x = x + self.drop(self.attn(self.ln1(x), cache, rope))
         x = x + self.drop(self.mlp(self.ln2(x)))
         return x
 
@@ -110,7 +130,15 @@ class GPT(nn.Module):
         super().__init__()
         self.cfg = cfg
         self.tok_emb = nn.Embedding(cfg.vocab_size, cfg.d_model)
-        self.pos_emb = nn.Embedding(cfg.seq_len, cfg.d_model)
+        if cfg.pos == "learned":
+            self.pos_emb = nn.Embedding(cfg.seq_len, cfg.d_model)
+        elif cfg.pos == "rope":
+            self.pos_emb = None
+            cos, sin = rope_tables(cfg)
+            self.register_buffer("rope_cos", cos, persistent=False)
+            self.register_buffer("rope_sin", sin, persistent=False)
+        else:
+            raise ValueError(f"unknown position encoding {cfg.pos!r}")
         self.drop = nn.Dropout(cfg.dropout)
         self.blocks = nn.ModuleList(Block(cfg, i) for i in range(cfg.n_layer))
         self.ln_f = nn.LayerNorm(cfg.d_model)
@@ -128,9 +156,10 @@ class GPT(nn.Module):
         return cls(GPTConfig(**{**PRESETS[name], **overrides}))
 
     @classmethod
-    def from_checkpoint(cls, path, device="cpu") -> "GPT":
+    def from_checkpoint(cls, path, device="cpu", **overrides) -> "GPT":
+        """overrides can change seq_len of a RoPE model, which has no position table."""
         ckpt = torch.load(path, map_location=device, weights_only=True)
-        model = cls(GPTConfig(**ckpt["config"])).to(device)
+        model = cls(GPTConfig(**{**ckpt["config"], **overrides})).to(device)
         model.load_state_dict(ckpt["model"])
         return model
 
@@ -146,7 +175,9 @@ class GPT(nn.Module):
     def num_params(self, non_embedding: bool = False) -> int:
         n = sum(p.numel() for p in self.parameters())  # tied weights counted once
         if non_embedding:
-            n -= self.tok_emb.weight.numel() + self.pos_emb.weight.numel()
+            n -= self.tok_emb.weight.numel()
+            if self.pos_emb is not None:
+                n -= self.pos_emb.weight.numel()
         return n
 
     def make_cache(self, batch_size: int, max_len: int | None = None) -> KVCache:
@@ -162,10 +193,15 @@ class GPT(nn.Module):
         start = cache.pos if cache is not None else 0
         end = start + idx.size(1)
         assert end <= self.cfg.seq_len, f"position {end} beyond max {self.cfg.seq_len}"
-        pos = torch.arange(start, end, device=idx.device)
-        x = self.drop(self.tok_emb(idx) + self.pos_emb(pos))
+        x = self.tok_emb(idx)
+        rope = None
+        if self.pos_emb is not None:
+            x = x + self.pos_emb(torch.arange(start, end, device=idx.device))
+        else:
+            rope = self.rope_cos[start:end], self.rope_sin[start:end]
+        x = self.drop(x)
         for block in self.blocks:
-            x = block(x, cache)
+            x = block(x, cache, rope)
         if cache is not None:
             cache.pos = end
         logits = self.lm_head(self.ln_f(x))
