@@ -1,0 +1,33 @@
+{
+  "model": {
+    "vocab_size": 32768,
+    "seq_len": 1024,
+    "n_layer": 6,
+    "n_head": 6,
+    "d_model": 384,
+    "dropout": 0.0
+  },
+  "train": {
+    "run": "s-1b",
+    "preset": "s",
+    "seq_len": 1024,
+    "batch_size": 16,
+    "total_batch": 524288,
+    "max_steps": 1900,
+    "lr": 0.001,
+    "min_lr_ratio": 0.1,
+    "warmup_steps": 100,
+    "weight_decay": 0.1,
+    "beta2": 0.95,
+    "grad_clip": 1.0,
+    "eval_every": 250,
+    "eval_tokens": 1048576,
+    "save_every": 500,
+    "log_every": 20,
+    "train_shards": null,
+    "dtype": "auto",
+    "compile": true,
+    "seed": 0,
+    "hardware": "1x RTX 4090 (RunPod)"
+  }
+}

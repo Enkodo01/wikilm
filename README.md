@@ -35,10 +35,21 @@ uv run python -m wikilm.evaluate --gpt2
 The baseline uses AdamW with linear warmup and cosine decay, gradient accumulation to a fixed number of tokens per step, and bf16 or fp16 autocast on GPU. The same script runs on one device or several through `torchrun`, and a run resumes from its last checkpoint.
 
 ```bash
-uv run python -m wikilm.train --run s-1b --preset s --max-steps 2000
+uv run python -m wikilm.train --run s-1b --preset s --max-steps 1900 --lr 1e-3 --compile
 uv run python -m wikilm.generate --ckpt checkpoints/s-1b/ckpt.pt "The Eiffel Tower"
 uv run python -m wikilm.evaluate --ckpt checkpoints/s-1b/ckpt.pt
 ```
+
+## Results
+
+Bits per byte on the full validation split (lower is better).
+
+| Model | Params | Training data | Val bpb |
+|---|---:|---|---:|
+| GPT-2 (OpenAI) | 124M | WebText, 40 GB | 1.094 |
+| S baseline | 23.6M | Wikipedia, 1.0B tokens | 1.260 |
+
+The S baseline trains in 30 minutes on one RTX 4090 at 560k tokens/s ([`experiments/s-1b`](experiments/s-1b)). It is the reference for the ablations that follow.
 
 ## Setup
 
