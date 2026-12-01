@@ -100,7 +100,10 @@ def amp_dtype(name: str, device: torch.device) -> torch.dtype:
         if device.type != "cuda":
             name = "fp32"
         else:
-            name = "bf16" if torch.cuda.is_bf16_supported() else "fp16"
+            # Without the flag, GPUs older than Ampere (T4, V100) report bf16 as supported,
+            # but it is emulated and several times slower than fp16.
+            native = torch.cuda.is_bf16_supported(including_emulation=False)
+            name = "bf16" if native else "fp16"
     return {"fp32": torch.float32, "bf16": torch.bfloat16, "fp16": torch.float16}[name]
 
 
