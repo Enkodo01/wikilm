@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from wikilm.model import GPT
-from wikilm.train import TrainConfig, lr_at, make_optimizer, train
+from wikilm.train import TrainConfig, git_commit, lr_at, make_optimizer, train
 
 V = 32768
 
@@ -111,3 +111,9 @@ def test_resumes_checkpoint_made_before_new_fields(data_dir):
     torch.save(ckpt, path)
     history = train(small_config(data_dir, "old"))
     assert history[0]["step"] == 2 and "commit" in history[0]
+
+
+def test_git_commit(monkeypatch):
+    assert git_commit()  # this repository
+    monkeypatch.setenv("WIKILM_COMMIT", "abc1234")
+    assert git_commit() == "abc1234"

@@ -59,6 +59,8 @@ class TrainConfig:
 
 def git_commit() -> str | None:
     """Commit of the code that runs, with a + suffix when there are local changes."""
+    if commit := os.environ.get("WIKILM_COMMIT"):  # code copied without its .git folder
+        return commit
     repo = Path(__file__).resolve().parent.parent
     try:
         git = ["git", "-C", str(repo)]
