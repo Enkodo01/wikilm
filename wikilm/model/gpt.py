@@ -248,6 +248,24 @@ class GPT(nn.Module):
                 n -= self.pos_emb.weight.numel()
         return n
 
+    def block_matrices(self) -> list[tuple[nn.Parameter, tuple[int, ...]]]:
+        """The 2D weights inside the blocks, each with the row sizes of the matrices fused
+        in it: q, k and v in the attention input, gate and up in the SwiGLU input."""
+        out = []
+        for block in self.blocks:
+            attn, mlp = block.attn, block.mlp
+            hidden = mlp.proj.weight.size(1)
+            fc_parts = (hidden, hidden) if isinstance(mlp, SwiGLU) else (hidden,)
+            for weight, parts in (
+                (attn.qkv.weight, attn.split),
+                (attn.proj.weight, (attn.proj.weight.size(0),)),
+                (mlp.fc.weight, fc_parts),
+                (mlp.proj.weight, (mlp.proj.weight.size(0),)),
+            ):
+                assert sum(parts) == weight.size(0)
+                out.append((weight, tuple(parts)))
+        return out
+
     def make_cache(self, batch_size: int, max_len: int | None = None) -> KVCache:
         p = self.tok_emb.weight
         return KVCache(self.cfg, batch_size, max_len or self.cfg.seq_len, p.device, p.dtype)

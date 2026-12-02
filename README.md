@@ -49,6 +49,8 @@ uv run python -m wikilm.train --run m-plateau --schedule wsd --max-steps 8000 --
 uv run python -m wikilm.train --run m-2500 --schedule wsd --max-steps 2500 --branch-from m-plateau:2000
 ```
 
+`--optimizer muon` updates the matrices inside the blocks with Muon: the momentum is replaced by the nearest orthogonal matrix, computed with five Newton-Schulz iterations, so that every direction of the update moves by the same amount. The query, key and value projections, and the two halves of the SwiGLU input, are orthogonalized separately. Embeddings, norm gains and biases stay on AdamW. The Muon update is scaled to the size of an AdamW update, so both share one learning rate and weight decay.
+
 ## Results
 
 Bits per byte on the full validation split (lower is better).

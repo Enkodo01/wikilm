@@ -25,6 +25,7 @@ from wikilm.data.loader import BatchLoader, TokenShards
 from wikilm.data.tokenizer import WikiTokenizer
 from wikilm.evaluate import evaluate
 from wikilm.model import GPT
+from wikilm.muon import Muon
 from wikilm.utils import get_device
 
 
@@ -47,6 +48,8 @@ class TrainConfig:
     schedule: str = "cosine"  # or "wsd": warmup, stable plateau, short decay
     decay_frac: float = 0.2  # share of the steps spent decaying, wsd only
     weight_decay: float = 0.1
+    optimizer: str = "adamw"  # or "muon": Muon for the matrices in the blocks, AdamW for the rest
+    muon_momentum: float = 0.95
     beta2: float = 0.95
     grad_clip: float = 1.0
     eval_every: int = 250
@@ -128,15 +131,30 @@ def check_branch(cfg: TrainConfig, src: TrainConfig, step: int):
         raise ValueError(f"{cfg.branch_from}: the learning rates differ before step {step}")
 
 
-def make_optimizer(model: GPT, cfg: TrainConfig, device: torch.device) -> torch.optim.AdamW:
+def make_optimizer(model: GPT, cfg: TrainConfig, device: torch.device) -> torch.optim.Optimizer:
     # Weight decay on matrices and embeddings only, not on biases and norm gains.
-    params = list(model.parameters())
+    muon = cfg.optimizer == "muon"
+    if cfg.optimizer not in ("adamw", "muon"):
+        raise ValueError(f"unknown optimizer {cfg.optimizer!r}")
+    matrices = model.block_matrices() if muon else []
+    taken = {id(p) for p, _ in matrices}
+    params = [p for p in model.parameters() if id(p) not in taken]
     groups = [
         {"params": [p for p in params if p.dim() >= 2], "weight_decay": cfg.weight_decay},
         {"params": [p for p in params if p.dim() < 2], "weight_decay": 0.0},
     ]
-    fused = device.type == "cuda"
-    return torch.optim.AdamW(groups, lr=cfg.lr, betas=(0.9, cfg.beta2), fused=fused)
+    if not muon:
+        fused = device.type == "cuda"
+        return torch.optim.AdamW(groups, lr=cfg.lr, betas=(0.9, cfg.beta2), fused=fused)
+    # One group per way of splitting, since all weights of a group share their options.
+    by_parts: dict[tuple[int, ...], list] = {}
+    for p, parts in matrices:
+        by_parts.setdefault(parts, []).append(p)
+    for parts, ps in by_parts.items():
+        groups.append(
+            {"params": ps, "use_muon": True, "parts": parts, "weight_decay": cfg.weight_decay}
+        )
+    return Muon(groups, lr=cfg.lr, momentum=cfg.muon_momentum, betas=(0.9, cfg.beta2))
 
 
 def amp_dtype(name: str, device: torch.device) -> torch.dtype:

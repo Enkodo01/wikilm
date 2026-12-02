@@ -86,8 +86,9 @@ def test_no_weight_decay_on_biases_and_norms():
         dict(pos="rope", norm="layer", bias=True),
         dict(pos="rope", norm="rms", bias=False),
         dict(pos="rope", norm="rms", bias=False, mlp="swiglu", n_kv_head=2),
+        dict(pos="rope", norm="rms", bias=False, mlp="swiglu", n_kv_head=2, optimizer="muon"),
     ],
-    ids=["gpt2", "rope", "rope-rms-nobias", "all"],
+    ids=["gpt2", "rope", "rope-rms-nobias", "all", "muon"],
 )
 def test_loss_goes_down(data_dir, arch):
     history = train(small_config(data_dir, "learn", max_steps=30, **arch))
@@ -98,10 +99,11 @@ def test_loss_goes_down(data_dir, arch):
     assert vals[-1] < vals[0]
 
 
-def test_resume_is_exact(data_dir):
-    full = train(small_config(data_dir, "full"))
-    first = train(small_config(data_dir, "cut"), stop_at=4)
-    second = train(small_config(data_dir, "cut"))
+@pytest.mark.parametrize("optimizer", ["adamw", "muon"])
+def test_resume_is_exact(data_dir, optimizer):
+    full = train(small_config(data_dir, "full", optimizer=optimizer))
+    first = train(small_config(data_dir, "cut", optimizer=optimizer), stop_at=4)
+    second = train(small_config(data_dir, "cut", optimizer=optimizer))
     assert train_losses(first) + train_losses(second) == train_losses(full)
 
     a = GPT.from_checkpoint(data_dir / "ckpt" / "full" / "ckpt.pt")
