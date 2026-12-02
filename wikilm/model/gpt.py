@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import dataclass
+from functools import partial
 
 import torch
 import torch.nn as nn
@@ -21,6 +22,11 @@ class GPTConfig:
     norm: str = "layer"  # "layer" (GPT-2) or "rms"
     bias: bool = True  # biases in linear layers and LayerNorm
     mlp: str = "gelu"  # "gelu" (GPT-2) or "swiglu"
+    n_kv_head: int | None = None  # key/value heads, shared by groups of query heads (GQA)
+
+    @property
+    def kv_heads(self) -> int:
+        return self.n_kv_head or self.n_head
 
 
 PRESETS = {
@@ -36,7 +42,7 @@ class KVCache:
     """Keys and values of past tokens for every layer, filled during generation."""
 
     def __init__(self, cfg: GPTConfig, batch_size: int, max_len: int, device, dtype):
-        shape = (cfg.n_layer, batch_size, cfg.n_head, max_len, cfg.d_model // cfg.n_head)
+        shape = (cfg.n_layer, batch_size, cfg.kv_heads, max_len, cfg.d_model // cfg.n_head)
         self.k = torch.zeros(shape, device=device, dtype=dtype)
         self.v = torch.zeros(shape, device=device, dtype=dtype)
         self.pos = 0  # number of tokens already cached, advanced by GPT.forward
@@ -88,31 +94,40 @@ def make_norm(cfg: GPTConfig) -> nn.Module:
 
 
 def attend(q, k, v, offset: int, dropout: float = 0.0) -> torch.Tensor:
-    """Causal attention where query i sits at absolute position offset + i."""
+    """Causal attention where query i sits at absolute position offset + i.
+    k and v may have fewer heads than q: query head i reads kv head i // group."""
+    sdpa = F.scaled_dot_product_attention
+    if k.size(1) != q.size(1):
+        sdpa = partial(sdpa, enable_gqa=True)
     if q.size(2) == 1:
-        return F.scaled_dot_product_attention(q, k, v)
+        return sdpa(q, k, v)
     if offset == 0:
-        return F.scaled_dot_product_attention(q, k, v, is_causal=True, dropout_p=dropout)
+        return sdpa(q, k, v, is_causal=True, dropout_p=dropout)
     # is_causal aligns the mask top-left, which is wrong once keys are cached.
     mask = torch.ones(q.size(2), k.size(2), dtype=torch.bool, device=q.device)
-    return F.scaled_dot_product_attention(q, k, v, attn_mask=mask.tril(diagonal=offset))
+    return sdpa(q, k, v, attn_mask=mask.tril(diagonal=offset))
 
 
 class CausalSelfAttention(nn.Module):
     def __init__(self, cfg: GPTConfig, layer_idx: int):
         super().__init__()
         assert cfg.d_model % cfg.n_head == 0
+        if cfg.n_head % cfg.kv_heads:
+            raise ValueError(f"n_head {cfg.n_head} is not a multiple of n_kv_head {cfg.kv_heads}")
         self.layer_idx = layer_idx
-        self.n_head = cfg.n_head
+        self.n_head, self.n_kv_head = cfg.n_head, cfg.kv_heads
         self.dropout = cfg.dropout
-        self.qkv = nn.Linear(cfg.d_model, 3 * cfg.d_model, bias=cfg.bias)
+        kv_dim = cfg.kv_heads * (cfg.d_model // cfg.n_head)
+        self.split = (cfg.d_model, kv_dim, kv_dim)
+        self.qkv = nn.Linear(cfg.d_model, sum(self.split), bias=cfg.bias)
         self.proj = nn.Linear(cfg.d_model, cfg.d_model, bias=cfg.bias)
 
     def forward(self, x: torch.Tensor, cache: KVCache | None = None, rope=None) -> torch.Tensor:
         B, T, C = x.shape
-        q, k, v = self.qkv(x).split(C, dim=2)
-        # (B, T, C) -> (B, n_head, T, head_dim)
-        q, k, v = (t.view(B, T, self.n_head, -1).transpose(1, 2) for t in (q, k, v))
+        q, k, v = self.qkv(x).split(self.split, dim=2)
+        # (B, T, heads * head_dim) -> (B, heads, T, head_dim), with fewer heads for k and v in GQA
+        q = q.view(B, T, self.n_head, -1).transpose(1, 2)
+        k, v = (t.view(B, T, self.n_kv_head, -1).transpose(1, 2) for t in (k, v))
         if rope is not None:
             # Keys are rotated before they enter the cache, so they are never touched again.
             q, k = rotate(q, *rope), rotate(k, *rope)

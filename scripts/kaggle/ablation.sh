@@ -16,8 +16,11 @@ declare -A ARGS=(
     [rope]="--pos rope"
     [rms]="--norm rms"
     [nobias]="--no-bias"
+    [swiglu]="--mlp swiglu"
+    [gqa]="--n-kv-head 2"
+    [all]="--pos rope --norm rms --no-bias --mlp swiglu --n-kv-head 2"
 )
-ORDER=(base-seed0 rope rms nobias base-seed1 base-seed2)
+ORDER=(base-seed0 rope rms nobias swiglu gqa all base-seed1 base-seed2)
 
 names=("$@")
 [ ${#names[@]} -eq 0 ] && names=("${ORDER[@]}")

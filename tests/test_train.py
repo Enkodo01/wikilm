@@ -73,9 +73,9 @@ def test_no_weight_decay_on_biases_and_norms():
         dict(pos="learned", norm="layer", bias=True),
         dict(pos="rope", norm="layer", bias=True),
         dict(pos="rope", norm="rms", bias=False),
-        dict(pos="rope", norm="rms", bias=False, mlp="swiglu"),
+        dict(pos="rope", norm="rms", bias=False, mlp="swiglu", n_kv_head=2),
     ],
-    ids=["gpt2", "rope", "rope-rms-nobias", "rope-rms-nobias-swiglu"],
+    ids=["gpt2", "rope", "rope-rms-nobias", "all"],
 )
 def test_loss_goes_down(data_dir, arch):
     history = train(small_config(data_dir, "learn", max_steps=30, **arch))
@@ -107,7 +107,7 @@ def test_resumes_checkpoint_made_before_new_fields(data_dir):
     train(small_config(data_dir, "old"), stop_at=2)
     path = data_dir / "ckpt" / "old" / "ckpt.pt"
     ckpt = torch.load(path, weights_only=True)
-    for key in ("norm", "bias", "mlp"):
+    for key in ("norm", "bias", "mlp", "n_kv_head"):
         del ckpt["train_config"][key]
     torch.save(ckpt, path)
     history = train(small_config(data_dir, "old"))
