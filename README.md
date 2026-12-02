@@ -42,6 +42,13 @@ uv run python -m wikilm.evaluate --ckpt checkpoints/s-1b/ckpt.pt
 
 The default model is GPT-2. Changes from the Llama family are flags: `--pos rope`, `--norm rms`, `--no-bias`, `--mlp swiglu` and `--n-kv-head 2` (grouped-query attention).
 
+`--schedule wsd` replaces the cosine with a warmup-stable-decay schedule: the learning rate stays at its peak, then drops over the last `--decay-frac` of the steps. Since the plateau does not depend on the run length, a checkpoint kept with `--keep-every` can start a shorter run that only does the decay:
+
+```bash
+uv run python -m wikilm.train --run m-plateau --schedule wsd --max-steps 8000 --keep-every 1000
+uv run python -m wikilm.train --run m-2500 --schedule wsd --max-steps 2500 --branch-from m-plateau:2000
+```
+
 ## Results
 
 Bits per byte on the full validation split (lower is better).

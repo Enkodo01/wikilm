@@ -58,6 +58,18 @@ def test_lr_schedule():
     assert lr_at(110, cfg) == pytest.approx(0.1)
 
 
+def test_wsd_schedule():
+    cfg = TrainConfig(lr=1.0, warmup_steps=10, max_steps=110, schedule="wsd", decay_frac=0.2)
+    cfg.min_lr_ratio = 0.0
+    assert lr_at(0, cfg) == pytest.approx(0.1)
+    assert lr_at(10, cfg) == lr_at(87, cfg) == 1.0  # plateau until 110 - 22
+    assert lr_at(88, cfg) == 1.0
+    assert lr_at(99, cfg) == pytest.approx(1 - math.sqrt(0.5))
+    assert lr_at(110, cfg) == 0.0
+    with pytest.raises(ValueError):
+        lr_at(500, TrainConfig(schedule="linear"))
+
+
 def test_no_weight_decay_on_biases_and_norms():
     model = GPT.from_preset("xs")
     decay, no_decay = make_optimizer(model, TrainConfig(), torch.device("cpu")).param_groups
@@ -95,6 +107,37 @@ def test_resume_is_exact(data_dir):
     a = GPT.from_checkpoint(data_dir / "ckpt" / "full" / "ckpt.pt")
     b = GPT.from_checkpoint(data_dir / "ckpt" / "cut" / "ckpt.pt")
     assert all(torch.equal(p, q) for p, q in zip(a.parameters(), b.parameters(), strict=True))
+
+
+WSD = dict(schedule="wsd", decay_frac=0.25)
+
+
+def test_branch_matches_a_planned_run(data_dir):
+    planned = train(small_config(data_dir, "planned", **WSD))  # decays over steps 6 to 8
+    train(small_config(data_dir, "plateau", max_steps=40, keep_every=4, **WSD), stop_at=8)
+    assert (data_dir / "ckpt" / "plateau" / "ckpt_4.pt").exists()
+    branch = train(small_config(data_dir, "branch", branch_from="plateau:4", **WSD))
+    assert train_losses(branch) == train_losses(planned)[4:]
+
+    a = GPT.from_checkpoint(data_dir / "ckpt" / "planned" / "ckpt.pt")
+    b = GPT.from_checkpoint(data_dir / "ckpt" / "branch" / "ckpt.pt")
+    assert all(torch.equal(p, q) for p, q in zip(a.parameters(), b.parameters(), strict=True))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [dict(), dict(branch_from="short:6"), dict(lr=1e-3), dict(max_steps=4)],
+    ids=["valid", "source-was-decaying", "other-lr", "ends-before-source"],
+)
+def test_checks_branch(data_dir, change):
+    # The source decays from step 4: its checkpoint at step 4 is the last one on the plateau.
+    train(small_config(data_dir, "short", keep_every=2, schedule="wsd", decay_frac=0.5))
+    cfg = small_config(data_dir, "branch", **{**WSD, "branch_from": "short:4", **change})
+    if not change:
+        assert train(cfg)[0]["step"] == 4
+        return
+    with pytest.raises(ValueError):
+        train(cfg)
 
 
 def test_refuses_resume_with_other_config(data_dir):

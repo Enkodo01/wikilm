@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import subprocess
 import time
 from dataclasses import asdict, dataclass, fields
@@ -43,12 +44,16 @@ class TrainConfig:
     lr: float = 6e-4
     min_lr_ratio: float = 0.1
     warmup_steps: int = 100
+    schedule: str = "cosine"  # or "wsd": warmup, stable plateau, short decay
+    decay_frac: float = 0.2  # share of the steps spent decaying, wsd only
     weight_decay: float = 0.1
     beta2: float = 0.95
     grad_clip: float = 1.0
     eval_every: int = 250
     eval_tokens: int = 2**20  # 0 for the whole split
     save_every: int = 500
+    keep_every: int = 0  # also keep ckpt_<step>.pt every so many steps, to branch from later
+    branch_from: str | None = None  # "<run>:<step>", start from a kept checkpoint of that run
     log_every: int = 10
     train_shards: int | None = None
     dtype: str = "auto"  # fp32, bf16 or fp16
@@ -77,13 +82,50 @@ def git_commit() -> str | None:
     return sha.stdout.strip() + ("+" if dirty.stdout.strip() else "")
 
 
+def decay_start(cfg: TrainConfig) -> int:
+    return cfg.max_steps - round(cfg.decay_frac * cfg.max_steps)
+
+
 def lr_at(step: int, cfg: TrainConfig) -> float:
-    """Linear warmup, then cosine decay to min_lr_ratio * lr."""
+    """Linear warmup, then a decay to min_lr_ratio * lr: cosine over the whole run,
+    or for wsd a constant plateau and a decay over the last decay_frac of the steps."""
     if step < cfg.warmup_steps:
         return cfg.lr * (step + 1) / cfg.warmup_steps
-    progress = (step - cfg.warmup_steps) / max(1, cfg.max_steps - cfg.warmup_steps)
     min_lr = cfg.lr * cfg.min_lr_ratio
-    return min_lr + 0.5 * (cfg.lr - min_lr) * (1 + math.cos(math.pi * progress))
+    if cfg.schedule == "cosine":
+        progress = (step - cfg.warmup_steps) / max(1, cfg.max_steps - cfg.warmup_steps)
+        return min_lr + 0.5 * (cfg.lr - min_lr) * (1 + math.cos(math.pi * progress))
+    if cfg.schedule == "wsd":
+        start = decay_start(cfg)
+        if step < start:
+            return cfg.lr
+        progress = (step - start) / max(1, cfg.max_steps - start)
+        # 1 - sqrt drops fast then flattens, it beats a linear decay (Hagele et al., 2024).
+        return min_lr + (cfg.lr - min_lr) * (1 - math.sqrt(progress))
+    raise ValueError(f"unknown schedule {cfg.schedule!r}")
+
+
+# Settings a branch may change. Everything else must match its source run.
+BRANCHABLE = {
+    "run", "max_steps", "decay_frac", "min_lr_ratio", "branch_from", "keep_every", "save_every",
+    "eval_every", "eval_tokens", "log_every", "compile", "device", "data_dir", "out_dir",
+}  # fmt: skip
+
+
+def branch_source(cfg: TrainConfig) -> tuple[Path, int]:
+    run, _, step = cfg.branch_from.rpartition(":")
+    return Path(cfg.out_dir) / run / f"ckpt_{int(step)}.pt", int(step)
+
+
+def check_branch(cfg: TrainConfig, src: TrainConfig, step: int):
+    """A branch must continue its source exactly: same settings, same learning rates so far."""
+    fixed = [k for k in asdict(cfg) if k not in BRANCHABLE]
+    if any(getattr(cfg, k) != getattr(src, k) for k in fixed):
+        raise ValueError(f"{cfg.branch_from}: a branch can only change {sorted(BRANCHABLE)}")
+    if step >= cfg.max_steps:
+        raise ValueError(f"{cfg.branch_from}: the branch must end after step {step}")
+    if any(lr_at(s, cfg) != lr_at(s, src) for s in range(step)):
+        raise ValueError(f"{cfg.branch_from}: the learning rates differ before step {step}")
 
 
 def make_optimizer(model: GPT, cfg: TrainConfig, device: torch.device) -> torch.optim.AdamW:
@@ -154,12 +196,23 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
 
     out = Path(cfg.out_dir) / cfg.run
     ckpt_path = out / "ckpt.pt"
-    step = 0
-    if ckpt_path.exists():
-        ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
+
+    def load(path: Path) -> tuple[dict, TrainConfig]:
+        ckpt = torch.load(path, map_location=device, weights_only=True)
         # Fields added after the checkpoint was made take their default value.
-        if {**asdict(TrainConfig()), **ckpt["train_config"]} != asdict(cfg):
+        return ckpt, TrainConfig(**{**asdict(TrainConfig()), **ckpt["train_config"]})
+
+    step = 0
+    ckpt = None
+    if ckpt_path.exists():
+        ckpt, saved = load(ckpt_path)
+        if saved != cfg:
             raise ValueError(f"{ckpt_path} was made with another config, pick a new --run")
+    elif cfg.branch_from:
+        src_path, src_step = branch_source(cfg)
+        ckpt, src = load(src_path)
+        check_branch(cfg, src, src_step)
+    if ckpt:
         model.load_state_dict(ckpt["model"])
         optimizer.load_state_dict(ckpt["optimizer"])
         scaler.load_state_dict(ckpt["scaler"])
@@ -181,6 +234,9 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
                 f.write(json.dumps(record) + "\n")
 
     def save():
+        if device.type == "mps":
+            # Copying MPS tensors while kernels are still queued can hang forever (torch 2.14).
+            torch.mps.synchronize()
         state = {
             "model": raw.state_dict(),
             "config": asdict(raw.cfg),
@@ -193,6 +249,8 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
         tmp = ckpt_path.with_suffix(".tmp")
         torch.save(state, tmp)
         tmp.replace(ckpt_path)  # never leave a half written checkpoint
+        if cfg.keep_every and step % cfg.keep_every == 0:
+            shutil.copyfile(ckpt_path, out / f"ckpt_{step}.pt")
 
     if master:
         out.mkdir(parents=True, exist_ok=True)
@@ -200,7 +258,8 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
         print(f"{cfg.run}: {n / 1e6:.1f}M params, {accum} micro steps of {micro_tokens} tokens")
         print(f"{device}, {dtype}, {cfg.max_steps * cfg.total_batch / 1e6:.0f}M tokens planned")
         if step:
-            print(f"resumed at step {step}")
+            source = f" of {cfg.branch_from}" if cfg.branch_from else ""
+            print(f"resumed at step {step}{source}")
     # Runs made weeks apart are compared, so each (re)start records its code version.
     log({"step": step, "commit": git_commit()})
 
@@ -252,7 +311,8 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
                     f"step {step:5d} | loss {loss_val:.4f} | lr {lr:.2e} | "
                     f"norm {norm:.2f} | {tok_s / 1e3:.1f}k tok/s"
                 )
-        if master and (step % cfg.save_every == 0 or step == cfg.max_steps or step == stop_at):
+        keep = cfg.keep_every and step % cfg.keep_every == 0
+        if master and (step % cfg.save_every == 0 or keep or step in (cfg.max_steps, stop_at)):
             save()
 
     if ddp:
@@ -269,7 +329,7 @@ def parse_args() -> TrainConfig:
         if f.type is bool:
             parser.add_argument(flag, action=argparse.BooleanOptionalAction, default=f.default)
         else:
-            kind = int if f.type == int | None else f.type
+            kind = {int | None: int, str | None: str}.get(f.type, f.type)
             parser.add_argument(flag, type=kind, default=f.default)
     return TrainConfig(**vars(parser.parse_args()))
 
