@@ -20,6 +20,7 @@ class GPTConfig:
     rope_base: float = 10000.0
     norm: str = "layer"  # "layer" (GPT-2) or "rms"
     bias: bool = True  # biases in linear layers and LayerNorm
+    mlp: str = "gelu"  # "gelu" (GPT-2) or "swiglu"
 
 
 PRESETS = {
@@ -134,13 +135,41 @@ class MLP(nn.Module):
         return self.proj(F.gelu(self.fc(x), approximate="tanh"))
 
 
+def swiglu_hidden(d_model: int) -> int:
+    """8d/3 keeps the parameters of a 4d GELU MLP with three matrices instead of two.
+    Rounded up to a multiple of 64 for the matmul kernels."""
+    return 64 * math.ceil(8 * d_model / 3 / 64)
+
+
+class SwiGLU(nn.Module):
+    """proj(silu(x W_gate) * x W_up), with W_gate and W_up in one matmul."""
+
+    def __init__(self, cfg: GPTConfig):
+        super().__init__()
+        hidden = swiglu_hidden(cfg.d_model)
+        self.fc = nn.Linear(cfg.d_model, 2 * hidden, bias=cfg.bias)
+        self.proj = nn.Linear(hidden, cfg.d_model, bias=cfg.bias)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        gate, up = self.fc(x).chunk(2, dim=-1)
+        return self.proj(F.silu(gate) * up)
+
+
+def make_mlp(cfg: GPTConfig) -> nn.Module:
+    if cfg.mlp == "gelu":
+        return MLP(cfg)
+    if cfg.mlp == "swiglu":
+        return SwiGLU(cfg)
+    raise ValueError(f"unknown mlp {cfg.mlp!r}")
+
+
 class Block(nn.Module):
     def __init__(self, cfg: GPTConfig, layer_idx: int):
         super().__init__()
         self.ln1 = make_norm(cfg)
         self.attn = CausalSelfAttention(cfg, layer_idx)
         self.ln2 = make_norm(cfg)
-        self.mlp = MLP(cfg)
+        self.mlp = make_mlp(cfg)
         self.drop = nn.Dropout(cfg.dropout)
 
     def forward(self, x: torch.Tensor, cache: KVCache | None = None, rope=None) -> torch.Tensor:
