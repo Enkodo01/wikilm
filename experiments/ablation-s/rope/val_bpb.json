@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-rope/ckpt.pt",
+  "split": "val",
+  "loss": 3.8595399890555813,
+  "bpb": 1.3168108115353616,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

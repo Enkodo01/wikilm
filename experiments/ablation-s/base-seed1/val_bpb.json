@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-base-seed1/ckpt.pt",
+  "split": "val",
+  "loss": 4.230852217035188,
+  "bpb": 1.4434963641259109,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

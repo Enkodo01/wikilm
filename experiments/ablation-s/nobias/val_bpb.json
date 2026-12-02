@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-nobias/ckpt.pt",
+  "split": "val",
+  "loss": 4.179070358133086,
+  "bpb": 1.4258292556526102,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

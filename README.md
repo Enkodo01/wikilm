@@ -40,6 +40,8 @@ uv run python -m wikilm.generate --ckpt checkpoints/s-1b/ckpt.pt "The Eiffel Tow
 uv run python -m wikilm.evaluate --ckpt checkpoints/s-1b/ckpt.pt
 ```
 
+The default model is GPT-2. Changes from the Llama family are flags: `--pos rope`, `--norm rms`, `--no-bias`, `--mlp swiglu` and `--n-kv-head 2` (grouped-query attention).
+
 ## Results
 
 Bits per byte on the full validation split (lower is better).
@@ -50,6 +52,34 @@ Bits per byte on the full validation split (lower is better).
 | S baseline | 23.6M | Wikipedia, 1.0B tokens | 1.260 |
 
 The S baseline trains in 30 minutes on one RTX 4090 at 560k tokens/s ([`experiments/s-1b`](experiments/s-1b)). It is the reference for the ablations that follow.
+
+### Architecture ablations
+
+Each change is tested alone on top of the S baseline, then all together. Every run uses the same shorter recipe: 1000 steps of 2^19 tokens (524M tokens), lr 1e-3, 100 warmup steps, on one RTX 4090. The baseline is trained with three seeds to measure the noise.
+
+| Run | Change | Params | Val bpb | vs baseline |
+|---|---|---:|---:|---:|
+| baseline | learned positions, LayerNorm, biases, GELU MLP, multi-head attention | 23.6M | 1.428 ± 0.013 | |
+| rope | rotary position embeddings | 23.2M | 1.317 | −0.112 |
+| swiglu | SwiGLU MLP with the same parameter count | 23.6M | 1.382 | −0.047 |
+| nobias | no bias in linear layers and norms | 23.6M | 1.426 | −0.003 |
+| rms | RMSNorm | 23.6M | 1.439 | +0.011 |
+| gqa | 2 key/value heads shared by 6 query heads | 22.4M | 1.456 | +0.028 |
+| all | all of the above | 22.0M | 1.308 | −0.121 |
+
+The baseline row is the mean and standard deviation of seeds 0, 1 and 2 (1.423, 1.444, 1.419). The other variants ran once, so gaps below about 0.03 bpb are not conclusive.
+
+- RoPE gives most of the gain, and SwiGLU adds a clear one on top. Combined, they bring the model to 1.308 with fewer parameters than the baseline.
+- RMSNorm and removing biases make no measurable difference at this scale. They are kept because they are simpler and are reported to help stability in larger models.
+- GQA costs a little quality for 1.2M fewer attention parameters. What it buys is a smaller KV cache: with batch 32 and 768 tokens, the cache of the S model goes from 432 MB to 144 MB and generation from 2.8k to 3.7k tokens/s (fp32 on an Apple M1).
+- Training throughput is the same for all variants, about 560k tokens/s.
+
+```bash
+bash scripts/ablation.sh            # every run, skipping those already done
+bash scripts/ablation.sh rope gqa   # a subset
+```
+
+Configs, logs, samples and a summary table are in [`experiments/ablation-s`](experiments/ablation-s).
 
 ## Setup
 

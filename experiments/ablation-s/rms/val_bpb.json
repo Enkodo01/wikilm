@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-rms/ckpt.pt",
+  "split": "val",
+  "loss": 4.218626122593397,
+  "bpb": 1.4393250241762132,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

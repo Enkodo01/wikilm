@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-swiglu/ckpt.pt",
+  "split": "val",
+  "loss": 4.05046027561972,
+  "bpb": 1.3819496359035488,
+  "tokens": 11822573,
+  "bytes": 49991792
+}
