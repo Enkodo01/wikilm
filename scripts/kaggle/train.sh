@@ -20,7 +20,7 @@ fi
 
 nvidia-smi -L
 NGPU=$(nvidia-smi -L | wc -l)
-torchrun --standalone --nproc-per-node "$NGPU" -m wikilm.train \
+torchrun --standalone --nproc-per-node "$NGPU" -m wikilm.train -- \
     --run "$RUN" --data-dir "$DATA" --out-dir "$OUT" "$@"
 
 python -m wikilm.evaluate --ckpt "$CKPT" --data-dir "$DATA" --batch-size 8 \

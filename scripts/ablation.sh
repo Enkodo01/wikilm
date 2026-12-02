@@ -37,7 +37,7 @@ for name in "${names[@]}"; do
         continue
     fi
     # shellcheck disable=SC2086
-    torchrun --standalone --nproc-per-node "$NGPU" -m wikilm.train \
+    torchrun --standalone --nproc-per-node "$NGPU" -m wikilm.train -- \
         --run "$run" --data-dir "$DATA" --out-dir "$OUT" "${COMMON[@]}" ${ARGS[$name]}
     python -m wikilm.evaluate --ckpt "$ckpt" --data-dir "$DATA" --batch-size 8 \
         --out "$OUT/$run/val_bpb.json"
