@@ -90,6 +90,29 @@ bash scripts/ablation.sh rope gqa   # a subset
 
 Configs, logs, samples and a summary table are in [`experiments/ablation-s`](experiments/ablation-s).
 
+### Fact recall
+
+The loss mixes grammar, style and knowledge, so recall is measured separately on 169 hand-written facts in 11 relations ([`wikilm/facts.jsonl`](wikilm/facts.jsonl)), such as "The capital of Japan is" or "Jimi Hendrix is famous for playing the". For each prompt, the model ranks the answers of every fact of the same relation by their log-probability. Small models rarely state the answer right away, so ranking measures what they know even when their greedy completion starts with "the" or an adjective. As a control, the ranking is repeated with the subject of another fact: a model that keeps the right answer first has learned a prior, not the fact.
+
+| Model | Training tokens | Accuracy | Control |
+|---|---|---:|---:|
+| chance | | 0.098 | |
+| S baseline, 3 seeds | 524M | 0.260 ± 0.012 | 0.063 |
+| S architecture variants | 524M | 0.225 to 0.296 | 0.053 to 0.124 |
+| S baseline (`s-1b`) | 996M | 0.355 | 0.053 |
+| GPT-2 (OpenAI) | WebText | 0.580 | 0.041 |
+
+- The amount of data matters more than the architecture: no variant moves far from the seed range, while the same model trained on twice the data gains 0.1.
+- Knowing is not saying: `s-1b` ranks the right answer first for 36% of the facts but writes it within the first five words of its completion for 10%.
+- Frequency drives recall. For each fact, the documents containing both its subject and its answer are counted in the order training reads them ([`experiments/recall/counts.json`](experiments/recall/counts.json)). Facts seen in fewer than 100 documents stay at chance; `s-1b` recalls 56% of those seen in 1,000 to 10,000.
+
+```bash
+uv run python -m wikilm.recall --ckpt checkpoints/s-1b/ckpt.pt
+uv run python -m wikilm.recall --count   # co-occurrences over the train split, about an hour
+```
+
+Per-fact results, with completions sorted by kind of error, are in [`experiments/recall`](experiments/recall).
+
 ## Setup
 
 ```bash

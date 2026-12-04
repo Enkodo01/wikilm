@@ -1,0 +1,169 @@
+{"relation": "capital", "subject": "Japan", "answer": "Tokyo"}
+{"relation": "capital", "subject": "France", "answer": "Paris"}
+{"relation": "capital", "subject": "Italy", "answer": "Rome"}
+{"relation": "capital", "subject": "Germany", "answer": "Berlin"}
+{"relation": "capital", "subject": "Spain", "answer": "Madrid"}
+{"relation": "capital", "subject": "Russia", "answer": "Moscow"}
+{"relation": "capital", "subject": "Egypt", "answer": "Cairo"}
+{"relation": "capital", "subject": "Canada", "answer": "Ottawa"}
+{"relation": "capital", "subject": "Australia", "answer": "Canberra"}
+{"relation": "capital", "subject": "Brazil", "answer": "Brasília"}
+{"relation": "capital", "subject": "Argentina", "answer": "Buenos Aires"}
+{"relation": "capital", "subject": "Kenya", "answer": "Nairobi"}
+{"relation": "capital", "subject": "Peru", "answer": "Lima"}
+{"relation": "capital", "subject": "Norway", "answer": "Oslo"}
+{"relation": "capital", "subject": "Thailand", "answer": "Bangkok"}
+{"relation": "capital", "subject": "Turkey", "answer": "Ankara"}
+{"relation": "capital", "subject": "Poland", "answer": "Warsaw"}
+{"relation": "capital", "subject": "Greece", "answer": "Athens"}
+{"relation": "capital", "subject": "Portugal", "answer": "Lisbon"}
+{"relation": "capital", "subject": "Sweden", "answer": "Stockholm"}
+{"relation": "continent", "subject": "Kenya", "answer": "Africa"}
+{"relation": "continent", "subject": "Nigeria", "answer": "Africa"}
+{"relation": "continent", "subject": "Morocco", "answer": "Africa"}
+{"relation": "continent", "subject": "Ghana", "answer": "Africa"}
+{"relation": "continent", "subject": "Chile", "answer": "South America"}
+{"relation": "continent", "subject": "Colombia", "answer": "South America"}
+{"relation": "continent", "subject": "Bolivia", "answer": "South America"}
+{"relation": "continent", "subject": "Peru", "answer": "South America"}
+{"relation": "continent", "subject": "Vietnam", "answer": "Asia"}
+{"relation": "continent", "subject": "Nepal", "answer": "Asia"}
+{"relation": "continent", "subject": "Mongolia", "answer": "Asia"}
+{"relation": "continent", "subject": "Laos", "answer": "Asia"}
+{"relation": "continent", "subject": "Hungary", "answer": "Europe"}
+{"relation": "continent", "subject": "Finland", "answer": "Europe"}
+{"relation": "continent", "subject": "Ireland", "answer": "Europe"}
+{"relation": "continent", "subject": "Canada", "answer": "North America"}
+{"relation": "continent", "subject": "Mexico", "answer": "North America"}
+{"relation": "language", "subject": "Brazil", "answer": "Portuguese"}
+{"relation": "language", "subject": "Portugal", "answer": "Portuguese"}
+{"relation": "language", "subject": "Spain", "answer": "Spanish"}
+{"relation": "language", "subject": "Colombia", "answer": "Spanish"}
+{"relation": "language", "subject": "Iran", "answer": "Persian"}
+{"relation": "language", "subject": "Egypt", "answer": "Arabic"}
+{"relation": "language", "subject": "Austria", "answer": "German"}
+{"relation": "language", "subject": "Poland", "answer": "Polish"}
+{"relation": "language", "subject": "the Netherlands", "answer": "Dutch", "subject_key": "Netherlands"}
+{"relation": "language", "subject": "Thailand", "answer": "Thai"}
+{"relation": "language", "subject": "Greece", "answer": "Greek"}
+{"relation": "language", "subject": "Hungary", "answer": "Hungarian"}
+{"relation": "language", "subject": "Turkey", "answer": "Turkish"}
+{"relation": "language", "subject": "Vietnam", "answer": "Vietnamese"}
+{"relation": "language", "subject": "Italy", "answer": "Italian"}
+{"relation": "language", "subject": "Israel", "answer": "Hebrew"}
+{"relation": "city_country", "subject": "Lyon", "answer": "France"}
+{"relation": "city_country", "subject": "Marseille", "answer": "France"}
+{"relation": "city_country", "subject": "Munich", "answer": "Germany"}
+{"relation": "city_country", "subject": "Hamburg", "answer": "Germany"}
+{"relation": "city_country", "subject": "Osaka", "answer": "Japan"}
+{"relation": "city_country", "subject": "Barcelona", "answer": "Spain"}
+{"relation": "city_country", "subject": "Milan", "answer": "Italy"}
+{"relation": "city_country", "subject": "Toronto", "answer": "Canada"}
+{"relation": "city_country", "subject": "Melbourne", "answer": "Australia"}
+{"relation": "city_country", "subject": "Mumbai", "answer": "India"}
+{"relation": "city_country", "subject": "Shanghai", "answer": "China"}
+{"relation": "city_country", "subject": "Porto", "answer": "Portugal"}
+{"relation": "city_country", "subject": "Istanbul", "answer": "Turkey"}
+{"relation": "city_country", "subject": "Rotterdam", "answer": "the Netherlands", "answer_key": "Netherlands"}
+{"relation": "city_country", "subject": "Gothenburg", "answer": "Sweden"}
+{"relation": "landmark_country", "subject": "The Eiffel Tower", "answer": "France", "subject_key": "Eiffel Tower"}
+{"relation": "landmark_country", "subject": "The Colosseum", "answer": "Italy", "subject_key": "Colosseum"}
+{"relation": "landmark_country", "subject": "The Taj Mahal", "answer": "India", "subject_key": "Taj Mahal"}
+{"relation": "landmark_country", "subject": "Machu Picchu", "answer": "Peru"}
+{"relation": "landmark_country", "subject": "The Parthenon", "answer": "Greece", "subject_key": "Parthenon"}
+{"relation": "landmark_country", "subject": "Angkor Wat", "answer": "Cambodia"}
+{"relation": "landmark_country", "subject": "Petra", "answer": "Jordan"}
+{"relation": "landmark_country", "subject": "The Sagrada Família", "answer": "Spain", "subject_key": "Sagrada Família"}
+{"relation": "landmark_country", "subject": "Neuschwanstein Castle", "answer": "Germany"}
+{"relation": "landmark_country", "subject": "Chichen Itza", "answer": "Mexico"}
+{"relation": "landmark_country", "subject": "Mount Fuji", "answer": "Japan"}
+{"relation": "landmark_country", "subject": "The Alhambra", "answer": "Spain", "subject_key": "Alhambra"}
+{"relation": "landmark_country", "subject": "Uluru", "answer": "Australia"}
+{"relation": "landmark_country", "subject": "Christ the Redeemer", "answer": "Brazil"}
+{"relation": "landmark_country", "subject": "Hagia Sophia", "answer": "Turkey"}
+{"relation": "landmark_country", "subject": "Mount Kilimanjaro", "answer": "Tanzania", "subject_key": "Kilimanjaro"}
+{"relation": "landmark_country", "subject": "Table Mountain", "answer": "South Africa"}
+{"relation": "river", "subject": "Paris", "answer": "Seine"}
+{"relation": "river", "subject": "London", "answer": "Thames"}
+{"relation": "river", "subject": "Vienna", "answer": "Danube"}
+{"relation": "river", "subject": "Budapest", "answer": "Danube"}
+{"relation": "river", "subject": "Cairo", "answer": "Nile"}
+{"relation": "river", "subject": "Rome", "answer": "Tiber"}
+{"relation": "river", "subject": "Cologne", "answer": "Rhine"}
+{"relation": "river", "subject": "Prague", "answer": "Vltava"}
+{"relation": "river", "subject": "Florence", "answer": "Arno"}
+{"relation": "river", "subject": "Dresden", "answer": "Elbe"}
+{"relation": "river", "subject": "Warsaw", "answer": "Vistula"}
+{"relation": "river", "subject": "Baghdad", "answer": "Tigris"}
+{"relation": "river", "subject": "Lisbon", "answer": "Tagus"}
+{"relation": "river", "subject": "Kyiv", "answer": "Dnieper"}
+{"relation": "currency", "subject": "Japan", "answer": "yen"}
+{"relation": "currency", "subject": "India", "answer": "rupee", "answer_key": "Indian rupee"}
+{"relation": "currency", "subject": "Russia", "answer": "ruble", "answer_key": "Russian ruble"}
+{"relation": "currency", "subject": "Mexico", "answer": "peso", "answer_key": "Mexican peso"}
+{"relation": "currency", "subject": "Brazil", "answer": "real", "answer_key": "Brazilian real"}
+{"relation": "currency", "subject": "South Africa", "answer": "rand", "answer_key": "South African rand"}
+{"relation": "currency", "subject": "Switzerland", "answer": "franc", "answer_key": "Swiss franc"}
+{"relation": "currency", "subject": "Sweden", "answer": "krona", "answer_key": "Swedish krona"}
+{"relation": "currency", "subject": "Turkey", "answer": "lira", "answer_key": "Turkish lira"}
+{"relation": "currency", "subject": "South Korea", "answer": "won", "answer_key": "South Korean won"}
+{"relation": "currency", "subject": "Thailand", "answer": "baht"}
+{"relation": "currency", "subject": "the United Kingdom", "answer": "pound", "subject_key": "United Kingdom", "answer_key": "pound sterling"}
+{"relation": "birthplace", "subject": "Wolfgang Amadeus Mozart", "answer": "Salzburg", "subject_key": "Mozart"}
+{"relation": "birthplace", "subject": "Albert Einstein", "answer": "Ulm", "subject_key": "Einstein"}
+{"relation": "birthplace", "subject": "Ludwig van Beethoven", "answer": "Bonn", "subject_key": "Beethoven"}
+{"relation": "birthplace", "subject": "Napoleon Bonaparte", "answer": "Ajaccio", "subject_key": "Napoleon"}
+{"relation": "birthplace", "subject": "William Shakespeare", "answer": "Stratford-upon-Avon", "subject_key": "Shakespeare"}
+{"relation": "birthplace", "subject": "Pablo Picasso", "answer": "Málaga", "subject_key": "Picasso"}
+{"relation": "birthplace", "subject": "Mahatma Gandhi", "answer": "Porbandar"}
+{"relation": "birthplace", "subject": "Galileo Galilei", "answer": "Pisa", "subject_key": "Galileo"}
+{"relation": "birthplace", "subject": "Franz Kafka", "answer": "Prague", "subject_key": "Kafka"}
+{"relation": "birthplace", "subject": "Karl Marx", "answer": "Trier"}
+{"relation": "birthplace", "subject": "Immanuel Kant", "answer": "Königsberg", "subject_key": "Kant"}
+{"relation": "birthplace", "subject": "Hans Christian Andersen", "answer": "Odense"}
+{"relation": "birthplace", "subject": "Victor Hugo", "answer": "Besançon"}
+{"relation": "birthplace", "subject": "Nicolaus Copernicus", "answer": "Toruń", "subject_key": "Copernicus"}
+{"relation": "occupation", "subject": "Claude Monet", "answer": "painter", "subject_key": "Monet"}
+{"relation": "occupation", "subject": "Rembrandt", "answer": "painter"}
+{"relation": "occupation", "subject": "Vincent van Gogh", "answer": "painter", "subject_key": "van Gogh"}
+{"relation": "occupation", "subject": "Johann Sebastian Bach", "answer": "composer", "subject_key": "Bach"}
+{"relation": "occupation", "subject": "Antonio Vivaldi", "answer": "composer", "subject_key": "Vivaldi"}
+{"relation": "occupation", "subject": "Pyotr Ilyich Tchaikovsky", "answer": "composer", "subject_key": "Tchaikovsky"}
+{"relation": "occupation", "subject": "Friedrich Nietzsche", "answer": "philosopher", "subject_key": "Nietzsche"}
+{"relation": "occupation", "subject": "Socrates", "answer": "philosopher"}
+{"relation": "occupation", "subject": "Baruch Spinoza", "answer": "philosopher", "subject_key": "Spinoza"}
+{"relation": "occupation", "subject": "Auguste Rodin", "answer": "sculptor", "subject_key": "Rodin"}
+{"relation": "occupation", "subject": "Donatello", "answer": "sculptor"}
+{"relation": "occupation", "subject": "Frank Lloyd Wright", "answer": "architect"}
+{"relation": "occupation", "subject": "Antoni Gaudí", "answer": "architect", "subject_key": "Gaudí"}
+{"relation": "occupation", "subject": "Le Corbusier", "answer": "architect"}
+{"relation": "occupation", "subject": "John Keats", "answer": "poet", "subject_key": "Keats"}
+{"relation": "occupation", "subject": "Emily Dickinson", "answer": "poet"}
+{"relation": "occupation", "subject": "Lord Byron", "answer": "poet", "subject_key": "Byron"}
+{"relation": "instrument", "subject": "Jimi Hendrix", "answer": "guitar", "subject_key": "Hendrix"}
+{"relation": "instrument", "subject": "Eric Clapton", "answer": "guitar", "subject_key": "Clapton"}
+{"relation": "instrument", "subject": "Louis Armstrong", "answer": "trumpet"}
+{"relation": "instrument", "subject": "Miles Davis", "answer": "trumpet"}
+{"relation": "instrument", "subject": "John Coltrane", "answer": "saxophone", "subject_key": "Coltrane"}
+{"relation": "instrument", "subject": "Charlie Parker", "answer": "saxophone"}
+{"relation": "instrument", "subject": "Yo-Yo Ma", "answer": "cello"}
+{"relation": "instrument", "subject": "Pablo Casals", "answer": "cello", "subject_key": "Casals"}
+{"relation": "instrument", "subject": "Niccolò Paganini", "answer": "violin", "subject_key": "Paganini"}
+{"relation": "instrument", "subject": "Itzhak Perlman", "answer": "violin", "subject_key": "Perlman"}
+{"relation": "instrument", "subject": "Ringo Starr", "answer": "drums"}
+{"relation": "instrument", "subject": "Franz Liszt", "answer": "piano", "subject_key": "Liszt"}
+{"relation": "instrument", "subject": "Glenn Gould", "answer": "piano"}
+{"relation": "author", "subject": "Pride and Prejudice", "answer": "Jane Austen"}
+{"relation": "author", "subject": "War and Peace", "answer": "Leo Tolstoy", "answer_key": "Tolstoy"}
+{"relation": "author", "subject": "Hamlet", "answer": "William Shakespeare", "answer_key": "Shakespeare"}
+{"relation": "author", "subject": "Don Quixote", "answer": "Miguel de Cervantes", "answer_key": "Cervantes"}
+{"relation": "author", "subject": "Moby-Dick", "answer": "Herman Melville", "answer_key": "Melville"}
+{"relation": "author", "subject": "The Odyssey", "answer": "Homer", "subject_key": "Odyssey"}
+{"relation": "author", "subject": "Les Misérables", "answer": "Victor Hugo"}
+{"relation": "author", "subject": "Crime and Punishment", "answer": "Fyodor Dostoevsky", "answer_key": "Dostoevsky"}
+{"relation": "author", "subject": "The Divine Comedy", "answer": "Dante Alighieri", "subject_key": "Divine Comedy", "answer_key": "Dante"}
+{"relation": "author", "subject": "Faust", "answer": "Johann Wolfgang von Goethe", "answer_key": "Goethe"}
+{"relation": "author", "subject": "Nineteen Eighty-Four", "answer": "George Orwell", "answer_key": "Orwell"}
+{"relation": "author", "subject": "The Great Gatsby", "answer": "F. Scott Fitzgerald", "subject_key": "Great Gatsby", "answer_key": "Fitzgerald"}
+{"relation": "author", "subject": "One Hundred Years of Solitude", "answer": "Gabriel García Márquez", "answer_key": "García Márquez"}
+{"relation": "author", "subject": "Frankenstein", "answer": "Mary Shelley"}
