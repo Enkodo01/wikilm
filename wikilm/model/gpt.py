@@ -23,6 +23,8 @@ class GPTConfig:
     bias: bool = True  # biases in linear layers and LayerNorm
     mlp: str = "gelu"  # "gelu" (GPT-2) or "swiglu"
     n_kv_head: int | None = None  # key/value heads, shared by groups of query heads (GQA)
+    doc_mask: bool = False  # attention stays inside each document of a packed sequence
+    eos_id: int = 1  # the token that opens each document, for doc_mask
 
     @property
     def kv_heads(self) -> int:
@@ -93,11 +95,51 @@ def make_norm(cfg: GPTConfig) -> nn.Module:
     raise ValueError(f"unknown norm {cfg.norm!r}")
 
 
-def attend(q, k, v, offset: int, dropout: float = 0.0) -> torch.Tensor:
+_flex = None
+
+
+def flex_attention(q, k, v, **kwargs):
+    """FlexAttention, compiled once on CUDA so that it runs as a fused kernel even in an
+    eager model. Elsewhere the eager version, slow but exact, for tests."""
+    global _flex
+    from torch.nn.attention.flex_attention import flex_attention as fa
+
+    if not q.is_cuda:
+        return fa(q, k, v, **kwargs)
+    if _flex is None:
+        _flex = torch.compile(fa, dynamic=False)
+    return _flex(q, k, v, **kwargs)
+
+
+def document_mask(idx: torch.Tensor, eos_id: int, flex: bool | None = None):
+    """Causal mask restricted to the document of each token. eos opens a new document,
+    as at the start of a generation prompt. A FlexAttention BlockMask on CUDA, which skips
+    the blocks that are fully masked, and a dense (B, 1, T, T) boolean mask elsewhere."""
+    docs = (idx == eos_id).cumsum(dim=1)
+    B, T = idx.shape
+    if flex if flex is not None else idx.is_cuda:
+        from torch.nn.attention.flex_attention import create_block_mask
+
+        def same_doc(b, h, q, k):
+            return (q >= k) & (docs[b, q] == docs[b, k])
+
+        return create_block_mask(same_doc, B, None, T, T, device=idx.device)
+    causal = torch.ones(T, T, dtype=torch.bool, device=idx.device).tril()
+    return ((docs[:, :, None] == docs[:, None, :]) & causal)[:, None]
+
+
+def attend(q, k, v, offset: int, dropout: float = 0.0, mask=None) -> torch.Tensor:
     """Causal attention where query i sits at absolute position offset + i.
-    k and v may have fewer heads than q: query head i reads kv head i // group."""
+    k and v may have fewer heads than q: query head i reads kv head i // group.
+    mask, from document_mask, replaces the plain causal mask."""
+    gqa = k.size(1) != q.size(1)
+    if mask is not None:
+        assert offset == 0 and dropout == 0.0, "document masks are for training and evaluation"
+        if isinstance(mask, torch.Tensor):
+            return F.scaled_dot_product_attention(q, k, v, attn_mask=mask, enable_gqa=gqa)
+        return flex_attention(q, k, v, block_mask=mask, enable_gqa=gqa)
     sdpa = F.scaled_dot_product_attention
-    if k.size(1) != q.size(1):
+    if gqa:
         sdpa = partial(sdpa, enable_gqa=True)
     if q.size(2) == 1:
         return sdpa(q, k, v)
@@ -122,7 +164,9 @@ class CausalSelfAttention(nn.Module):
         self.qkv = nn.Linear(cfg.d_model, sum(self.split), bias=cfg.bias)
         self.proj = nn.Linear(cfg.d_model, cfg.d_model, bias=cfg.bias)
 
-    def forward(self, x: torch.Tensor, cache: KVCache | None = None, rope=None) -> torch.Tensor:
+    def forward(
+        self, x: torch.Tensor, cache: KVCache | None = None, rope=None, mask=None
+    ) -> torch.Tensor:
         B, T, C = x.shape
         q, k, v = self.qkv(x).split(self.split, dim=2)
         # (B, T, heads * head_dim) -> (B, heads, T, head_dim), with fewer heads for k and v in GQA
@@ -135,7 +179,7 @@ class CausalSelfAttention(nn.Module):
         if cache is not None:
             offset = cache.pos
             k, v = cache.update(self.layer_idx, k, v)
-        y = attend(q, k, v, offset, self.dropout if self.training else 0.0)
+        y = attend(q, k, v, offset, self.dropout if self.training else 0.0, mask)
         y = y.transpose(1, 2).contiguous().view(B, T, C)
         return self.proj(y)
 
@@ -187,8 +231,10 @@ class Block(nn.Module):
         self.mlp = make_mlp(cfg)
         self.drop = nn.Dropout(cfg.dropout)
 
-    def forward(self, x: torch.Tensor, cache: KVCache | None = None, rope=None) -> torch.Tensor:
-        x = x + self.drop(self.attn(self.ln1(x), cache, rope))
+    def forward(
+        self, x: torch.Tensor, cache: KVCache | None = None, rope=None, mask=None
+    ) -> torch.Tensor:
+        x = x + self.drop(self.attn(self.ln1(x), cache, rope, mask))
         x = x + self.drop(self.mlp(self.ln2(x)))
         return x
 
@@ -207,6 +253,9 @@ class GPT(nn.Module):
             self.register_buffer("rope_sin", sin, persistent=False)
         else:
             raise ValueError(f"unknown position encoding {cfg.pos!r}")
+        if cfg.doc_mask and cfg.pos != "rope":
+            # Learned positions would see each document start at an arbitrary position.
+            raise ValueError("doc_mask needs pos='rope'")
         self.drop = nn.Dropout(cfg.dropout)
         self.blocks = nn.ModuleList(Block(cfg, i) for i in range(cfg.n_layer))
         self.ln_f = make_norm(cfg)
@@ -286,8 +335,12 @@ class GPT(nn.Module):
         else:
             rope = self.rope_cos[start:end], self.rope_sin[start:end]
         x = self.drop(x)
+        mask = None
+        if self.cfg.doc_mask and cache is None:
+            # With a cache the model generates, and a prompt is a single document.
+            mask = document_mask(idx, self.cfg.eos_id)
         for block in self.blocks:
-            x = block(x, cache, rope)
+            x = block(x, cache, rope, mask)
         if cache is not None:
             cache.pos = end
         logits = self.lm_head(self.ln_f(x))

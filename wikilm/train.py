@@ -38,6 +38,7 @@ class TrainConfig:
     bias: bool = True
     mlp: str = "gelu"  # or "swiglu"
     n_kv_head: int | None = None  # fewer than the preset's heads for GQA
+    doc_mask: bool = False  # attention stays inside each document, needs pos rope
     seq_len: int = 1024
     batch_size: int = 16  # sequences per device and micro step
     total_batch: int = 2**19  # tokens per optimizer step, all devices included
@@ -206,6 +207,8 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
         bias=cfg.bias,
         mlp=cfg.mlp,
         n_kv_head=cfg.n_kv_head,
+        doc_mask=cfg.doc_mask,
+        eos_id=train_data.meta["eos_id"],
     )
     model = GPT.from_preset(cfg.preset, **arch).to(device)
     assert model.cfg.vocab_size == train_data.meta["vocab_size"]

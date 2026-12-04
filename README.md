@@ -51,6 +51,8 @@ uv run python -m wikilm.train --run m-2500 --schedule wsd --max-steps 2500 --bra
 
 `--optimizer muon` updates the matrices inside the blocks with Muon: the momentum is replaced by the nearest orthogonal matrix, computed with five Newton-Schulz iterations, so that every direction of the update moves by the same amount. The query, key and value projections, and the two halves of the SwiGLU input, are orthogonalized separately. Embeddings, norm gains and biases stay on AdamW. The Muon update is scaled to the size of an AdamW update, so both share one learning rate and weight decay.
 
+Training sequences are articles packed end to end. `--doc-mask` keeps attention inside each article, with FlexAttention on CUDA, so that an article never attends to the one before it. It needs RoPE, which only sees distances, so an article that starts in the middle of a window is read exactly as if it started at its beginning. `wikilm.evaluate` takes `--seq-len` to evaluate a RoPE model with longer or shorter windows than it was trained on, and `--by-position` to split the loss by the position of each token in its article.
+
 ## Results
 
 Bits per byte on the full validation split (lower is better).

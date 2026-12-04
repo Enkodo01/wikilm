@@ -87,8 +87,9 @@ def test_no_weight_decay_on_biases_and_norms():
         dict(pos="rope", norm="rms", bias=False),
         dict(pos="rope", norm="rms", bias=False, mlp="swiglu", n_kv_head=2),
         dict(pos="rope", norm="rms", bias=False, mlp="swiglu", n_kv_head=2, optimizer="muon"),
+        dict(pos="rope", doc_mask=True),
     ],
-    ids=["gpt2", "rope", "rope-rms-nobias", "all", "muon"],
+    ids=["gpt2", "rope", "rope-rms-nobias", "all", "muon", "doc-mask"],
 )
 def test_loss_goes_down(data_dir, arch):
     history = train(small_config(data_dir, "learn", max_steps=30, **arch))
