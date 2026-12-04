@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-muon-2e-3/ckpt.pt",
+  "split": "val",
+  "loss": 3.4497636263577216,
+  "bpb": 1.1770019363216562,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

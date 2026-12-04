@@ -96,6 +96,9 @@ def make_norm(cfg: GPTConfig) -> nn.Module:
 
 
 _flex = None
+# Below this many queries FlexAttention uses a decoding kernel that only takes GQA groups
+# of a power of two, and the S model has 3 query heads per kv head.
+FLEX_MIN_LEN = 128
 
 
 def flex_attention(q, k, v, **kwargs):
@@ -114,10 +117,11 @@ def flex_attention(q, k, v, **kwargs):
 def document_mask(idx: torch.Tensor, eos_id: int, flex: bool | None = None):
     """Causal mask restricted to the document of each token. eos opens a new document,
     as at the start of a generation prompt. A FlexAttention BlockMask on CUDA, which skips
-    the blocks that are fully masked, and a dense (B, 1, T, T) boolean mask elsewhere."""
+    the blocks that are fully masked, and a dense (B, 1, T, T) boolean mask elsewhere.
+    Short sequences, like the prompts of the recall probe, also get the dense mask."""
     docs = (idx == eos_id).cumsum(dim=1)
     B, T = idx.shape
-    if flex if flex is not None else idx.is_cuda:
+    if flex if flex is not None else (idx.is_cuda and T >= FLEX_MIN_LEN):
         from torch.nn.attention.flex_attention import create_block_mask
 
         def same_doc(b, h, q, k):

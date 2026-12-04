@@ -1,0 +1,10 @@
+run,optimizer,lr,seq_len,doc_mask,val_bpb,recall,recall_control,tok_s
+abl-wsd,adamw,1e-3,1024,false,1.2523,0.325,0.077,568351
+abl-adamw-2e-3,adamw,2e-3,1024,false,1.2197,0.266,0.083,568051
+abl-adamw-4e-3,adamw,4e-3,1024,false,1.2124,0.373,0.030,568490
+abl-adamw-8e-3,adamw,8e-3,1024,false,1.2765,0.367,0.041,568322
+abl-muon-2e-3,muon,2e-3,1024,false,1.1770,0.444,0.041,559087
+abl-muon-4e-3,muon,4e-3,1024,false,1.1631,0.497,0.024,559141
+abl-muon-8e-3,muon,8e-3,1024,false,1.1631,0.396,0.030,559100
+abl-ctx-2048,adamw,1e-3,2048,false,1.2443,0.225,0.107,529749
+abl-ctx-2048-mask,adamw,1e-3,2048,true,1.2298,0.385,0.059,513189

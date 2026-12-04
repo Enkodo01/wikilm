@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-wsd/ckpt.pt",
+  "split": "val",
+  "loss": 3.6703540105771486,
+  "bpb": 1.2522637042226439,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

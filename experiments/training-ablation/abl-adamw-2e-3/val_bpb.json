@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-adamw-2e-3/ckpt.pt",
+  "split": "val",
+  "loss": 3.5749705112501355,
+  "bpb": 1.2197204416804617,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

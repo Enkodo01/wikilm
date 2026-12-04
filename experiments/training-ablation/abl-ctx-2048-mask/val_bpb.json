@@ -1,0 +1,8 @@
+{
+  "model": "checkpoints/abl-ctx-2048-mask/ckpt.pt",
+  "split": "val",
+  "loss": 3.6044750064044924,
+  "bpb": 1.2297868843959978,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

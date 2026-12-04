@@ -73,3 +73,15 @@ def test_generation_with_cache_reads_one_document():
 def test_needs_rope():
     with pytest.raises(ValueError, match="rope"):
         GPT.from_preset("xs", doc_mask=True)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="FlexAttention kernels need CUDA")
+@torch.no_grad()
+def test_short_prompts_on_cuda_with_groups_of_three():
+    # 6 query heads over 2 kv heads, as in the S model: the decoding kernel that
+    # FlexAttention picks for short inputs rejects groups of 3, so these use the dense mask.
+    m = model(n_head=6, d_model=192).cuda()
+    prompt = torch.tensor([[EOS, 5, 6, 7, 8]], device="cuda")
+    assert isinstance(document_mask(prompt, EOS), torch.Tensor)
+    logits, _ = m(prompt)
+    assert torch.isfinite(logits).all()

@@ -115,6 +115,36 @@ uv run python -m wikilm.recall --count   # co-occurrences over the train split, 
 
 Per-fact results, with completions sorted by kind of error, are in [`experiments/recall`](experiments/recall).
 
+### Training ablations
+
+These runs keep the full architecture of `all` above and change how it is trained: the schedule, the optimizer and its learning rate, then the context length. Same recipe otherwise (1000 steps of 2^19 tokens, seed 0, one RTX 4090). The cosine row is `abl-all`.
+
+| Run | Schedule | Optimizer | lr | Context | Val bpb | Recall | Control |
+|---|---|---|---:|---|---:|---:|---:|
+| all | cosine | AdamW | 1e-3 | 1024 | 1.308 | | |
+| wsd | WSD | AdamW | 1e-3 | 1024 | 1.252 | 0.325 | 0.077 |
+| adamw-2e-3 | WSD | AdamW | 2e-3 | 1024 | 1.220 | 0.266 | 0.083 |
+| adamw-4e-3 | WSD | AdamW | 4e-3 | 1024 | 1.212 | 0.373 | 0.030 |
+| adamw-8e-3 | WSD | AdamW | 8e-3 | 1024 | 1.276 | 0.367 | 0.041 |
+| muon-2e-3 | WSD | Muon | 2e-3 | 1024 | 1.177 | 0.444 | 0.041 |
+| muon-4e-3 | WSD | Muon | 4e-3 | 1024 | **1.163** | **0.497** | 0.024 |
+| muon-8e-3 | WSD | Muon | 8e-3 | 1024 | 1.163 | 0.396 | 0.030 |
+| ctx-2048 | WSD | AdamW | 1e-3 | 2048 | 1.244 | 0.225 | 0.107 |
+| ctx-2048-mask | WSD | AdamW | 1e-3 | 2048, document mask | 1.230 | 0.385 | 0.059 |
+
+- WSD beats cosine by 0.055 bpb at the same learning rate, four times the seed noise of the architecture ablations.
+- Each optimizer is compared at its best learning rate: AdamW peaks at 4e-3 (1.212), Muon reaches 1.163 at 4e-3 and 8e-3. Muon wins by 0.049 bpb and is ahead at every learning rate tried, for 1.6% less throughput (559k against 568k tokens/s).
+- Muon at 4e-3 recalls half of the facts, more than `s-1b` with twice the data. It gets 95% of the capitals and 94% of the languages, against 75% and 56% for AdamW at 4e-3. With 169 facts, recall has a standard error of about 0.04, so the gaps between neighbouring learning rates are not conclusive.
+- A 2048 context helps the tokens that are far into their article. Each model evaluated at its training length, the 2048 model has a loss 0.044 nats lower than the 1024 model on tokens 1024 to 1536 of their article, but 0.011 higher on the first 128. The 1024 model does not extrapolate: with 2048-token windows its bpb rises from 1.252 to 1.466.
+- The document mask lowers the loss at every position, by 0.056 nats on the first 128 tokens of an article and about 0.04 further in. It costs 3% throughput here (513k against 530k tokens/s at 2048).
+
+```bash
+bash scripts/training_ablation.sh              # every run, skipping those already done
+bash scripts/training_ablation.sh muon-4e-3    # one of them
+```
+
+Logs, samples, recall results and the loss by position in the article are in [`experiments/training-ablation`](experiments/training-ablation).
+
 ## Setup
 
 ```bash
