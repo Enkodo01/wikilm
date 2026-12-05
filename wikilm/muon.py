@@ -18,9 +18,15 @@ NS_COEFFS = (3.4445, -4.7750, 2.0315)
 
 def orthogonalize(g: torch.Tensor, steps: int = 5) -> torch.Tensor:
     """Approximately U V^T for g = U S V^T, with matmuls only.
-    In bf16 on CUDA. Apple chips have no native bf16, which makes it 100 times slower there."""
+    In bf16 on CUDA, or fp16 on GPUs without native bf16 like the T4: x is scaled below 1, so
+    fp16 does not overflow. Apple chips have no native bf16 either, and it is 100 times slower
+    there, so they stay in fp32."""
     a, b, c = NS_COEFFS
-    x = g.bfloat16() if g.is_cuda else g.float()
+    if g.is_cuda:
+        native = torch.cuda.is_bf16_supported(including_emulation=False)
+        x = g.bfloat16() if native else g.half()
+    else:
+        x = g.float()
     tall = x.size(0) > x.size(1)
     if tall:
         x = x.mT  # x x^T is then the smaller of the two products

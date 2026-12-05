@@ -8,17 +8,23 @@ import torch
 
 
 class TokenShards:
-    """A split seen as one long token array, backed by memmapped shard files."""
+    """A split seen as one long token array, backed by memmapped shard files.
+    max_tokens keeps only the beginning of the split."""
 
-    def __init__(self, split_dir: Path, max_shards: int | None = None):
+    def __init__(
+        self, split_dir: Path, max_shards: int | None = None, max_tokens: int | None = None
+    ):
         self.meta = json.loads((Path(split_dir) / "meta.json").read_text())
         dtype = self.meta["dtype"]
         shards = self.meta["shards"][:max_shards]
         self.arrays = [np.memmap(Path(split_dir) / s["file"], dtype, mode="r") for s in shards]
         self.offsets = np.cumsum([0] + [len(a) for a in self.arrays])
+        self.length = int(self.offsets[-1])
+        if max_tokens is not None:
+            self.length = min(self.length, max_tokens)
 
     def __len__(self) -> int:
-        return int(self.offsets[-1])
+        return self.length
 
     def read(self, start: int, length: int) -> np.ndarray:
         if start < 0 or start + length > len(self):

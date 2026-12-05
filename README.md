@@ -49,7 +49,7 @@ uv run python -m wikilm.train --run m-plateau --schedule wsd --max-steps 8000 --
 uv run python -m wikilm.train --run m-2500 --schedule wsd --max-steps 2500 --branch-from m-plateau:2000
 ```
 
-`--stop-at` ends a run early without changing its schedule, so a long plateau can be trained in parts.
+`--stop-at` ends a run early without changing its schedule, so a long plateau can be trained in parts. `--train-tokens` keeps only the first tokens of the train split, so that a run of the same length repeats them over more epochs.
 
 `--optimizer muon` updates the matrices inside the blocks with Muon: the momentum is replaced by the nearest orthogonal matrix, computed with five Newton-Schulz iterations, so that every direction of the update moves by the same amount. The query, key and value projections, and the two halves of the SwiGLU input, are orthogonalized separately. Embeddings, norm gains and biases stay on AdamW. The Muon update is scaled to the size of an AdamW update, so both share one learning rate and weight decay.
 

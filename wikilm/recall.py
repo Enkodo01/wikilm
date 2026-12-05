@@ -33,7 +33,9 @@ from wikilm.utils import get_device
 
 FACTS_PATH = Path(__file__).with_name("facts.jsonl")
 OUT_DIR = Path("experiments/recall")
-COUNT_EVERY = 50 * 2**19  # 50 steps of the usual batch, so training budgets fall on a mark
+# 25 steps of the usual batch, so training budgets fall on a mark, down to the 13M tokens
+# of the shortest run in scripts/repetition.sh.
+COUNT_EVERY = 25 * 2**19
 EXPOSURE_BINS = (0, 10, 100, 1000, 10000)  # documents with both subject and answer
 
 RELATIONS = {
@@ -253,20 +255,26 @@ def count_cooccurrences(docs: Iterable[tuple[int, str]], facts: list[Fact], ever
     }
 
 
-def exposures(counts: dict, seen_tokens: int, total_tokens: int) -> list[int]:
+def exposures(counts: dict, seen_tokens: int, epoch_tokens: int) -> list[int]:
     """Documents with both subject and answer read by a model trained on seen_tokens tokens,
-    over as many epochs as that makes. Partial intervals are rounded down."""
-    epochs, rest = divmod(seen_tokens, total_tokens)
-    idx = int(np.searchsorted(counts["marks"], rest, side="right")) - 1
+    in epochs over the first epoch_tokens tokens of the split. Partial intervals are rounded
+    down, so epoch_tokens should fall on a mark when it is shorter than the split."""
     pair = np.array(counts["pair"])
-    partial = pair[:, idx] if idx >= 0 else 0
-    return (epochs * pair[:, -1] + partial).tolist()
+
+    def read(n: int) -> np.ndarray:
+        idx = int(np.searchsorted(counts["marks"], n, side="right")) - 1
+        return pair[:, idx] if idx >= 0 else np.zeros(len(pair), dtype=np.int64)
+
+    epochs, rest = divmod(seen_tokens, epoch_tokens)
+    per_epoch = pair[:, -1] if epoch_tokens >= counts["total_tokens"] else read(epoch_tokens)
+    return (epochs * per_epoch + read(rest)).tolist()
 
 
 def by_exposure(result: dict, counts: dict, bins: tuple[int, ...] = EXPOSURE_BINS) -> list[dict]:
     """Accuracy of a probe result on the facts read a given number of times, counting every
     epoch. One entry per bin, from its lower bound to the next one, the last one open-ended."""
-    seen = exposures(counts, result["seen_tokens"], counts["total_tokens"])
+    epoch = result.get("epoch_tokens") or counts["total_tokens"]
+    seen = exposures(counts, result["seen_tokens"], epoch)
     facts = result["facts"]
     if len(seen) != len(facts):
         raise ValueError("the counts were made for another list of facts")
@@ -287,7 +295,9 @@ def table(results: list[dict], counts: dict) -> list[dict]:
         row = {
             "model": res["model"],
             "seen_tokens": seen,
-            "epochs": round(seen / counts["total_tokens"], 3) if seen else None,
+            "epochs": round(seen / (res.get("epoch_tokens") or counts["total_tokens"]), 3)
+            if seen
+            else None,
             "accuracy": round(s["accuracy"], 4),
             "control": round(s["control_accuracy"], 4),
         }
@@ -340,13 +350,20 @@ def main():
             from wikilm.model.hf import load_gpt2, load_gpt2_tokenizer
 
             model, tok, name, seen = load_gpt2().to(device), load_gpt2_tokenizer(), "gpt2", None
+            epoch = None
         else:
             ckpt = torch.load(args.ckpt, map_location="cpu", weights_only=True)
             model, tok = GPT.from_checkpoint(args.ckpt, device), WikiTokenizer.from_file()
             name = Path(args.ckpt).parent.name
             train_cfg = ckpt.get("train_config", {})
             seen = ckpt["step"] * train_cfg["total_batch"] if "step" in ckpt else None
-        res = {"model": name, "seen_tokens": seen, **probe(model, tok, facts)}
+            epoch = train_cfg.get("train_tokens")  # None for the whole split
+        res = {
+            "model": name,
+            "seen_tokens": seen,
+            "epoch_tokens": epoch,
+            **probe(model, tok, facts),
+        }
         out = Path(args.out or OUT_DIR / f"{name}.json")
         s = res["summary"]["all"]
         print(

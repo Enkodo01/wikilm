@@ -61,6 +61,7 @@ class TrainConfig:
     branch_from: str | None = None  # "<run>:<step>", start from a kept checkpoint of that run
     log_every: int = 10
     train_shards: int | None = None
+    train_tokens: int | None = None  # only the first tokens of the split, repeated every epoch
     dtype: str = "auto"  # fp32, bf16 or fp16
     compile: bool = False
     device: str = "auto"
@@ -195,7 +196,9 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
     accum = cfg.total_batch // micro_tokens
 
     data_dir = Path(cfg.data_dir)
-    train_data = TokenShards(data_dir / "train", cfg.train_shards)
+    # One more token than an epoch, the target of its last input.
+    max_tokens = cfg.train_tokens + 1 if cfg.train_tokens else None
+    train_data = TokenShards(data_dir / "train", cfg.train_shards, max_tokens)
     val_data = TokenShards(data_dir / "val")
     loader = BatchLoader(train_data, cfg.batch_size, cfg.seq_len, rank, world, device)
     token_bytes = WikiTokenizer.from_file().token_bytes()

@@ -63,6 +63,17 @@ def test_wraps_and_resumes(data):
     assert all(torch.equal(a, b) for a, b in zip(resumed.next_batch(), expected, strict=True))
 
 
+def test_epoch_over_the_first_tokens(tmp_path, tokens):
+    # 2 steps of 200 tokens, plus the target of the last input.
+    data = write_tokens(tmp_path, tokens, shard_size=300)
+    short = TokenShards(tmp_path, max_tokens=401)
+    assert len(data) == 1000 and len(short) == 401
+    loader = BatchLoader(short, batch_size=4, seq_len=50)
+    first, second, third = (loader.next_batch() for _ in range(3))
+    assert loader.epoch == 1 and torch.equal(third[0], first[0])
+    assert second[1].flatten().tolist() == tokens[201:401].tolist()
+
+
 @pytest.mark.parametrize("max_tokens", [None, 130, 64])
 def test_every_token_is_a_target_once(data, tokens, max_tokens):
     xs, ys = zip(*eval_windows(data, seq_len=32, batch_size=3, max_tokens=max_tokens), strict=True)

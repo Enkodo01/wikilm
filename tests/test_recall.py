@@ -116,6 +116,7 @@ def test_count_cooccurrences():
     res["total_tokens"] = 60
     assert exposures(res, 40, 60) == [1, 1]
     assert exposures(res, 130, 60) == [2 * 2 + 0, 2 * 1 + 0]  # two epochs and 10 tokens
+    assert exposures(res, 100, 40) == [2 * 1 + 1, 2 * 1 + 0]  # epochs over the first 40 tokens
 
     probe = {
         "model": "m",

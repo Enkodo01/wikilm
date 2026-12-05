@@ -143,6 +143,12 @@ def test_checks_branch(data_dir, change):
         train(cfg)
 
 
+def test_train_tokens_sets_the_epoch(data_dir):
+    train(small_config(data_dir, "short", train_tokens=512))  # 8 steps of 256 tokens
+    ckpt = torch.load(data_dir / "ckpt" / "short" / "ckpt.pt", weights_only=True)
+    assert ckpt["loader"] == {"pos": 512, "epoch": 3}
+
+
 def test_stop_at_is_not_part_of_the_config(monkeypatch):
     monkeypatch.setattr("sys.argv", ["train", "--run", "x", "--max-steps", "40", "--stop-at", "8"])
     cfg, stop_at = parse_args()
