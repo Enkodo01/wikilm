@@ -7,6 +7,7 @@ from wikilm.model import GPT
 from wikilm.recall import (
     RELATIONS,
     Fact,
+    by_exposure,
     candidates,
     classify,
     count_cooccurrences,
@@ -15,6 +16,7 @@ from wikilm.recall import (
     rank_of,
     score_candidates,
     swap_partner,
+    table,
 )
 
 FACTS = load_facts()
@@ -114,3 +116,17 @@ def test_count_cooccurrences():
     res["total_tokens"] = 60
     assert exposures(res, 40, 60) == [1, 1]
     assert exposures(res, 130, 60) == [2 * 2 + 0, 2 * 1 + 0]  # two epochs and 10 tokens
+
+    probe = {
+        "model": "m",
+        "seen_tokens": 130,  # 4 and 2 exposures
+        "summary": {"all": {"accuracy": 0.5, "control_accuracy": 0.0}},
+        "facts": [{"rank": 1}, {"rank": 2}],
+    }
+    bins = by_exposure(probe, res, bins=(0, 3))
+    assert bins == [
+        {"from": 0, "to": 3, "facts": 1, "accuracy": 0.0},
+        {"from": 3, "to": None, "facts": 1, "accuracy": 1.0},
+    ]
+    row = table([probe], res)[0]
+    assert row["epochs"] == round(130 / 60, 3) and row["n_0-10"] == 2 and row["acc_10-100"] is None

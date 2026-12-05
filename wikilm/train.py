@@ -3,7 +3,8 @@
 One device:   uv run python -m wikilm.train --run s-500m --preset s
 Several GPUs: torchrun --nproc-per-node 2 -m wikilm.train --run s-500m --preset s
 
-A run resumes from checkpoints/<run>/ckpt.pt when it exists.
+A run resumes from checkpoints/<run>/ckpt.pt when it exists. --stop-at ends it early without
+changing its schedule, so a long WSD plateau can be trained in parts.
 """
 
 import argparse
@@ -294,7 +295,7 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
             if master:
                 print(f"step {step:5d} | val loss {res['loss']:.4f} | val bpb {res['bpb']:.4f}")
             t_last = time.perf_counter()  # do not count eval time in the throughput
-        if step == cfg.max_steps or step == stop_at:
+        if step == cfg.max_steps or (stop_at is not None and step >= stop_at):
             break
 
         lr = lr_at(step, cfg)
@@ -341,7 +342,7 @@ def train(cfg: TrainConfig, stop_at: int | None = None) -> list[dict]:
     return history
 
 
-def parse_args() -> TrainConfig:
+def parse_args() -> tuple[TrainConfig, int | None]:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -352,8 +353,13 @@ def parse_args() -> TrainConfig:
         else:
             kind = {int | None: int, str | None: str}.get(f.type, f.type)
             parser.add_argument(flag, type=kind, default=f.default)
-    return TrainConfig(**vars(parser.parse_args()))
+    # Not part of the config: a run stopped early resumes with the same config.
+    parser.add_argument("--stop-at", type=int, default=None, help="stop after this step")
+    args = vars(parser.parse_args())
+    stop_at = args.pop("stop_at")
+    return TrainConfig(**args), stop_at
 
 
 if __name__ == "__main__":
-    train(parse_args())
+    cfg, stop_at = parse_args()
+    train(cfg, stop_at)

@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from wikilm.model import GPT
-from wikilm.train import TrainConfig, git_commit, lr_at, make_optimizer, train
+from wikilm.train import TrainConfig, git_commit, lr_at, make_optimizer, parse_args, train
 
 V = 32768
 
@@ -141,6 +141,18 @@ def test_checks_branch(data_dir, change):
         return
     with pytest.raises(ValueError):
         train(cfg)
+
+
+def test_stop_at_is_not_part_of_the_config(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["train", "--run", "x", "--max-steps", "40", "--stop-at", "8"])
+    cfg, stop_at = parse_args()
+    assert stop_at == 8 and cfg == TrainConfig(run="x", max_steps=40)
+
+
+def test_resume_past_stop_at_does_not_train(data_dir):
+    train(small_config(data_dir, "run"), stop_at=4)
+    history = train(small_config(data_dir, "run"), stop_at=2)
+    assert history[0]["step"] == 4 and not train_losses(history)
 
 
 def test_refuses_resume_with_other_config(data_dir):

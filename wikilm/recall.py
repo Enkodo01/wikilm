@@ -10,6 +10,7 @@ Greedy completions are kept too, and wrong ones are sorted by kind of error.
     uv run python -m wikilm.recall --ckpt checkpoints/s-1b/ckpt.pt
     uv run python -m wikilm.recall --gpt2
     uv run python -m wikilm.recall --count   # co-occurrences in the train split, once
+    uv run python -m wikilm.recall --table checkpoints/m-*/recall.json   # by exposures
 """
 
 import argparse
@@ -33,6 +34,7 @@ from wikilm.utils import get_device
 FACTS_PATH = Path(__file__).with_name("facts.jsonl")
 OUT_DIR = Path("experiments/recall")
 COUNT_EVERY = 50 * 2**19  # 50 steps of the usual batch, so training budgets fall on a mark
+EXPOSURE_BINS = (0, 10, 100, 1000, 10000)  # documents with both subject and answer
 
 RELATIONS = {
     "capital": "The capital of {} is",
@@ -261,6 +263,42 @@ def exposures(counts: dict, seen_tokens: int, total_tokens: int) -> list[int]:
     return (epochs * pair[:, -1] + partial).tolist()
 
 
+def by_exposure(result: dict, counts: dict, bins: tuple[int, ...] = EXPOSURE_BINS) -> list[dict]:
+    """Accuracy of a probe result on the facts read a given number of times, counting every
+    epoch. One entry per bin, from its lower bound to the next one, the last one open-ended."""
+    seen = exposures(counts, result["seen_tokens"], counts["total_tokens"])
+    facts = result["facts"]
+    if len(seen) != len(facts):
+        raise ValueError("the counts were made for another list of facts")
+    out = []
+    for lo, hi in zip(bins, [*bins[1:], None], strict=True):
+        rows = [f for f, n in zip(facts, seen, strict=True) if n >= lo and (hi is None or n < hi)]
+        acc = sum(r["rank"] == 1 for r in rows) / len(rows) if rows else None
+        out.append({"from": lo, "to": hi, "facts": len(rows), "accuracy": acc})
+    return out
+
+
+def table(results: list[dict], counts: dict) -> list[dict]:
+    """One row per probe result: tokens and epochs seen, accuracy overall and by exposures."""
+    rows = []
+    for res in results:
+        s = res["summary"]["all"]
+        seen = res["seen_tokens"]
+        row = {
+            "model": res["model"],
+            "seen_tokens": seen,
+            "epochs": round(seen / counts["total_tokens"], 3) if seen else None,
+            "accuracy": round(s["accuracy"], 4),
+            "control": round(s["control_accuracy"], 4),
+        }
+        for b in by_exposure(res, counts) if seen else []:
+            label = f"{b['from']}-{b['to']}" if b["to"] else f"{b['from']}+"
+            row[f"acc_{label}"] = None if b["accuracy"] is None else round(b["accuracy"], 4)
+            row[f"n_{label}"] = b["facts"]
+        rows.append(row)
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -269,11 +307,25 @@ def main():
     what.add_argument("--ckpt", help="checkpoint to probe")
     what.add_argument("--gpt2", action="store_true", help="probe OpenAI's GPT-2 124M")
     what.add_argument("--count", action="store_true", help="count co-occurrences in train")
+    what.add_argument("--table", nargs="+", help="probe results to tabulate by exposures")
     parser.add_argument("--data-dir", default=str(DATA_DIR / "tokens"))
     parser.add_argument("--out", help="output json, by default in experiments/recall")
     parser.add_argument("--device", default="auto")
     args = parser.parse_args()
     facts = load_facts()
+
+    if args.table:
+        import csv
+        import sys
+
+        counts = json.loads((OUT_DIR / "counts.json").read_text())
+        rows = table([json.loads(Path(p).read_text()) for p in args.table], counts)
+        fields = list(dict.fromkeys(k for row in rows for k in row))
+        with open(args.out, "w", newline="") if args.out else sys.stdout as f:
+            writer = csv.DictWriter(f, fields, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        return
 
     if args.count:
         split = Path(args.data_dir) / "train"
