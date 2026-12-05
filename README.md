@@ -148,6 +148,29 @@ bash scripts/training_ablation.sh muon-4e-3    # one of them
 
 Logs, samples, recall results and the loss by position in the article are in [`experiments/training-ablation`](experiments/training-ablation).
 
+### Repeated data
+
+Wikipedia is small, so larger models will see it several times. To measure what a repeated token is worth, four S models get the same compute, 1600 steps of 2^19 tokens (839M), but read it from fewer and fewer unique tokens: the first 839M, 210M, 52M or 13M tokens of the train split, so 1, 4, 16 or 64 epochs. The recipe is that of `muon-4e-3` above (WSD, Muon at 4e-3, 1024 tokens). They ran on two T4 GPUs at 100k tokens/s. The train bpb is measured on the first 13M train tokens, which every run read once per epoch.
+
+| Run | Unique tokens | Epochs | Val bpb | Train bpb | Gap | Recall | Control |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| rep-1 | 839M | 1 | **1.129** | 1.122 | 0.007 | 0.485 | 0.071 |
+| rep-4 | 210M | 4 | 1.135 | 1.100 | 0.035 | **0.515** | 0.041 |
+| rep-16 | 52M | 16 | 1.236 | 1.023 | 0.213 | 0.373 | 0.095 |
+| rep-64 | 13M | 64 | 2.543 | 0.482 | 2.061 | 0.183 | 0.107 |
+
+- Up to 4 epochs, repeating is almost free: the validation loss is 0.006 bpb higher, half the seed noise, and the two runs follow the same curve. This is the result of Muennighoff et al. (2023) at a much smaller scale.
+- At 16 epochs the model starts to memorize: the gap between seen and unseen text grows to 0.21 bpb, and the validation loss stops improving after about 7 epochs.
+- At 64 epochs it recites. The validation loss is lowest at step 250, about 10 epochs, then rises until the end, while the train text drops to 0.48 bpb.
+- Repeated exposures to a fact are worth less than new ones. Among facts read in 1,000 to 10,000 documents, counting every epoch, rep-1 recalls 87%, rep-4 85%, rep-16 68% and rep-64 32%. Reading the same few documents again does not teach a fact the way new documents about it do.
+
+```bash
+bash scripts/repetition.sh          # every run
+bash scripts/repetition.sh 4 16     # some of them
+```
+
+Logs, samples, recall results and recall by number of exposures are in [`experiments/repetition`](experiments/repetition).
+
 ## Setup
 
 ```bash
