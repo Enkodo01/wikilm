@@ -63,8 +63,9 @@ Bits per byte on the full validation split (lower is better).
 |---|---:|---|---:|
 | GPT-2 (OpenAI) | 124M | WebText, 40 GB | 1.094 |
 | S baseline | 23.6M | Wikipedia, 1.0B tokens | 1.260 |
+| M, modern recipe | 100.7M | Wikipedia, 524M tokens | 1.049 |
 
-The S baseline trains in 30 minutes on one RTX 4090 at 560k tokens/s ([`experiments/s-1b`](experiments/s-1b)). It is the reference for the ablations that follow.
+The S baseline trains in 30 minutes on one RTX 4090 at 560k tokens/s ([`experiments/s-1b`](experiments/s-1b)). It is the reference for the ablations that follow. The M row is described in [Model M](#model-m).
 
 ### Architecture ablations
 
@@ -170,6 +171,29 @@ bash scripts/repetition.sh 4 16     # some of them
 ```
 
 Logs, samples, recall results and recall by number of exposures are in [`experiments/repetition`](experiments/repetition).
+
+### Model M
+
+M is the next size: 12 layers, width 768, 12 query heads sharing 4 key/value heads, 100.7M parameters (75.5M without the embedding). Before training it over several epochs, its learning rate is checked with the recipe kept from the ablations (WSD, Muon, 2048 tokens with the document mask) and the same 1000 steps of 2^19 tokens. `s-recipe` is S trained exactly the same way, so that only the size changes between it and M.
+
+| Run | Params | lr | Val bpb | Train bpb | Recall | Control |
+|---|---:|---:|---:|---:|---:|---:|
+| s-recipe | 22.0M | 4e-3 | 1.147 | 1.139 | 0.456 | 0.030 |
+| m-lr-4e-3 | 100.7M | 4e-3 | 1.051 | 1.043 | 0.491 | 0.047 |
+| m-lr-2e-3 | 100.7M | 2e-3 | **1.049** | 1.041 | **0.509** | 0.083 |
+
+- The learning rate barely matters between 2e-3 and 4e-3. Halfway through the plateau 2e-3 was ahead by 0.013 bpb (1.118 against 1.131 at step 750), and the decay closed the gap to 0.002. Comparing learning rates before the decay would have favored the lower one. 2e-3 is kept for the longer runs.
+- With the same data and steps, M is 0.098 bpb better than S, and better than GPT-2 (1.094) after 524M tokens. The train bpb, on the first 2^24 tokens read once, is only 0.008 below the validation.
+- On S, the 2048 context with the document mask still helps on top of Muon: 1.147 against 1.163 for `muon-4e-3`. The two gains add up almost fully, since the mask and context were worth 0.022 with AdamW.
+- Recall moves much less than the loss. M recalls 6 to 9 more facts than S, within the noise, and only among facts that are already frequent: for facts read in 1,000 to 10,000 documents, S recalls 82% and M 86 to 92%, while below 100 documents both stay under 20%. After 524M tokens, how often a fact was read limits recall more than the size of the model.
+- M trains at 141k tokens/s on one RTX 4090, S at 483k with the same micro-batches of 4 sequences. On two T4 GPUs M only reaches 8k tokens/s. The first 600 steps of both M runs ran on T4 (fp16) and the last 400 on a 4090 (bf16), resumed from the checkpoint; their logs are merged.
+
+```bash
+bash scripts/m_epochs.sh sweep               # S with the recipe, then M at several learning rates
+bash scripts/m_epochs.sh sweep 4e-3 2e-3 s   # the runs above
+```
+
+Logs, samples, recall results and recall by number of exposures are in [`experiments/m-sweep`](experiments/m-sweep).
 
 ## Setup
 

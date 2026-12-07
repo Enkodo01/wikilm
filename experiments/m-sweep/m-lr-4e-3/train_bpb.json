@@ -1,0 +1,8 @@
+{
+  "model": "/kaggle/working/checkpoints/m-lr-4e-3/ckpt.pt",
+  "split": "train",
+  "loss": 3.063489409832941,
+  "bpb": 1.0430401658409283,
+  "tokens": 16759163,
+  "bytes": 71013712
+}
