@@ -1,8 +1,20 @@
 # wikilm
 
+[![tests](https://github.com/Enkodo01/wikilm/actions/workflows/tests.yml/badge.svg)](https://github.com/Enkodo01/wikilm/actions/workflows/tests.yml)
+
 Small language models trained from scratch on English Wikipedia.
 
 This repository builds a language model piece by piece, starting from a GPT-2 style architecture, with the goal of understanding how recent LLMs work. After cleaning, English Wikipedia is only about 4B tokens, so models trained on it see the same data several times, which makes it a useful setting to study the data-constrained regime.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/progress-dark.svg">
+  <img alt="Validation bits per byte on the same 524M training tokens: 1.428 for the GPT-2 architecture, 1.308 with RoPE, SwiGLU, RMSNorm and GQA, 1.252 with a WSD schedule, 1.163 with Muon, 1.147 with a 2048 context and a document mask, 1.049 for the same recipe at 100.7M parameters, against 1.094 for the original GPT-2" src="docs/progress-light.svg" width="760">
+</picture>
+
+- On the same 524M training tokens, the changes found in recent models take a 23.6M GPT-2 from 1.43 to 1.15 bits per byte. With the same recipe, a 100.7M model reaches 1.05, below the original GPT-2 (1.094), which never saw Wikipedia but was trained on 40 GB of web text. See the [architecture](#architecture-ablations) and [training](#training-ablations) ablations, and [Model M](#model-m).
+- Knowledge is measured apart from the loss, on 169 facts, and compared with how often each fact appears in the data read so far: facts seen in fewer than 100 documents stay near chance, whatever the model. See [Fact recall](#fact-recall).
+- Repeating the data is almost free up to 4 epochs and harmful beyond 16, and a fact read again in the same documents is learned less well than one read in new documents. See [Repeated data](#repeated-data).
+- The model, Muon, the schedules, the document mask and the evaluation are written here in plain PyTorch. With the OpenAI weights loaded, the GPT-2 implementation gives the same logits as Hugging Face's.
 
 ## Data
 
