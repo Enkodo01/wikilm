@@ -14,6 +14,7 @@ This repository builds a language model piece by piece, starting from a GPT-2 st
 - On the same 524M training tokens, the changes found in recent models take a 23.6M GPT-2 from 1.43 to 1.15 bits per byte. With the same recipe, a 100.7M model reaches 1.05, below the original GPT-2 (1.094), which never saw Wikipedia but was trained on 40 GB of web text. See the [architecture](#architecture-ablations) and [training](#training-ablations) ablations, and [Model M](#model-m).
 - Knowledge is measured apart from the loss, on 169 facts, and compared with how often each fact appears in the data read so far: facts seen in fewer than 100 documents stay near chance, whatever the model. See [Fact recall](#fact-recall).
 - Repeating the data is almost free up to 4 epochs and harmful beyond 16, and a fact read again in the same documents is learned less well than one read in new documents. See [Repeated data](#repeated-data).
+- On five public benchmarks, M is closest to GPT-2 on grammar (BLiMP 69.8 against 82.5) and farthest on questions, which Wikipedia rarely contains: on the BLiMP phenomena made of questions it stays below chance. See [Benchmarks](#benchmarks).
 - The model, Muon, the schedules, the document mask and the evaluation are written here in plain PyTorch. With the OpenAI weights loaded, the GPT-2 implementation gives the same logits as Hugging Face's.
 
 ## Data
@@ -206,6 +207,38 @@ bash scripts/m_epochs.sh sweep 4e-3 2e-3 s   # the runs above
 ```
 
 Logs, samples, recall results and recall by number of exposures are in [`experiments/m-sweep`](experiments/m-sweep).
+
+### Benchmarks
+
+Five public benchmarks, zero-shot, scored as in EleutherAI's lm-evaluation-harness and with its prompts. Each possible answer is read as a continuation of the prompt, and the model picks the one with the highest log-probability (`acc`), or the highest log-probability per character, which removes the advantage of short answers (`norm`). LAMBADA asks for the last word of a passage from a novel, and counts it right only if greedy decoding writes it. BLiMP has 67 grammatical phenomena of 1,000 minimal pairs each, and counts how often the grammatical sentence is the more likely one. GPT-2 and Pythia-160M are scored with the same code, and GPT-2 lands within about a point of its published harness scores.
+
+| Model | Params | Training tokens | LAMBADA | HellaSwag norm | ARC-Easy | PIQA | BLiMP |
+|---|---:|---|---:|---:|---:|---:|---:|
+| chance | | | 0 | 25.0 | 25.0 | 50.0 | 50.0 |
+| S baseline, 3 seeds | 23.6M | 524M | 1.6 ± 0.4 | 26.6 ± 0.2 | 30.8 ± 0.5 | 53.3 ± 0.4 | 62.1 ± 0.6 |
+| S baseline (`s-1b`) | 23.6M | 996M | 8.4 | 26.8 | 32.2 | 53.8 | 65.0 |
+| S, all architecture changes | 22.0M | 524M | 4.9 | 26.6 | 30.8 | 54.2 | 62.8 |
+| S, `muon-4e-3` | 22.0M | 524M | 14.0 | 26.9 | 34.4 | 54.5 | 64.2 |
+| `s-recipe` | 22.0M | 524M | 14.3 | 27.4 | 33.8 | 54.3 | 67.6 |
+| `m-lr-2e-3` | 100.7M | 524M | 16.8 | 27.4 | **37.6** | **55.2** | **69.8** |
+| GPT-2 (OpenAI) | 124M | WebText, 40 GB | 33.7 | 31.3 | 43.9 | 63.1 | 82.5 |
+| Pythia-160M | 162M | the Pile, 300B | 33.6 | 30.6 | 44.9 | 61.2 | 78.3 |
+
+Accuracy in %. Standard errors from the number of items: about 0.5 on LAMBADA, 0.4 on HellaSwag, 1.0 on ARC-Easy, 1.2 on PIQA and 0.2 on BLiMP. Between the three seeds of the S baseline, BLiMP varies by 0.6, three times its sampling error, so a difference of about a point between two single runs is noise.
+
+- HellaSwag and PIQA do not separate these models yet: all of them are within 2.4 and 5.2 points of chance.
+- ARC-Easy, grade-school science questions, follows the recall probe: from 30.4 to 37.6 through the recipe and the size.
+- LAMBADA comes from novels, a genre Wikipedia barely contains, and M stays at half the score of GPT-2. Muon brings the largest jump, from 4.9 to 14.0.
+- On BLiMP, M is 13 points below GPT-2, and most of the gap is in questions. On the 8 phenomena whose sentences are mostly questions (islands, wh-questions), M scores 44.7, below chance, against 75.1 for GPT-2 and 67.8 for Pythia. On the other 59 it scores 73.2, against 83.5 and 79.7. Only 0.17% of the sentences in the validation split end with a question mark.
+- The repetition runs agree with their losses: BLiMP is 65.8 after 1 epoch, 66.5 after 4, 62.5 after 16 and 55.1 after 64.
+
+```bash
+uv run python -m wikilm.benchmarks --ckpt checkpoints/m-lr-2e-3/ckpt.pt
+uv run python -m wikilm.benchmarks --hf EleutherAI/pythia-160m
+uv run python -m wikilm.benchmarks --table experiments/benchmarks/*.json
+```
+
+Results of every model, including the repetition runs, and BLiMP by phenomenon are in [`experiments/benchmarks`](experiments/benchmarks).
 
 ## Setup
 
