@@ -300,6 +300,7 @@ Results of every model, including the repetition runs and the three decays of M,
 | [`wikilm/train.py`](wikilm/train.py) | training on one or several GPUs, schedules, checkpoints, resuming and branching |
 | [`wikilm/evaluate.py`](wikilm/evaluate.py), [`recall.py`](wikilm/recall.py), [`benchmarks.py`](wikilm/benchmarks.py) | bits per byte, fact recall with exposure counts, zero-shot benchmarks |
 | [`wikilm/export.py`](wikilm/export.py) | conversion to a Hugging Face Llama model |
+| [`demo`](demo) | a local web page to complete text with the model and rank the answers of the recall facts |
 | [`scripts`](scripts) | every experiment of this README, one script per section |
 | [`tests`](tests) | unit tests, run on every push by GitHub Actions |
 

@@ -1,0 +1,1016 @@
+[
+ {
+  "relation": "capital",
+  "prompt": "The capital of Japan is",
+  "answer": "Tokyo",
+  "documents": 40995
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of France is",
+  "answer": "Paris",
+  "documents": 80812
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Italy is",
+  "answer": "Rome",
+  "documents": 30321
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Germany is",
+  "answer": "Berlin",
+  "documents": 42786
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Spain is",
+  "answer": "Madrid",
+  "documents": 21432
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Russia is",
+  "answer": "Moscow",
+  "documents": 28947
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Egypt is",
+  "answer": "Cairo",
+  "documents": 10209
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Canada is",
+  "answer": "Ottawa",
+  "documents": 17123
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Australia is",
+  "answer": "Canberra",
+  "documents": 10864
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Brazil is",
+  "answer": "Brasília",
+  "documents": 1840
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Argentina is",
+  "answer": "Buenos Aires",
+  "documents": 13870
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Kenya is",
+  "answer": "Nairobi",
+  "documents": 5298
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Peru is",
+  "answer": "Lima",
+  "documents": 6300
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Norway is",
+  "answer": "Oslo",
+  "documents": 12002
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Thailand is",
+  "answer": "Bangkok",
+  "documents": 9046
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Turkey is",
+  "answer": "Ankara",
+  "documents": 5016
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Poland is",
+  "answer": "Warsaw",
+  "documents": 14990
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Greece is",
+  "answer": "Athens",
+  "documents": 13366
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Portugal is",
+  "answer": "Lisbon",
+  "documents": 9355
+ },
+ {
+  "relation": "capital",
+  "prompt": "The capital of Sweden is",
+  "answer": "Stockholm",
+  "documents": 15928
+ },
+ {
+  "relation": "continent",
+  "prompt": "Kenya is a country in",
+  "answer": "Africa",
+  "documents": 13178
+ },
+ {
+  "relation": "continent",
+  "prompt": "Nigeria is a country in",
+  "answer": "Africa",
+  "documents": 13246
+ },
+ {
+  "relation": "continent",
+  "prompt": "Morocco is a country in",
+  "answer": "Africa",
+  "documents": 9035
+ },
+ {
+  "relation": "continent",
+  "prompt": "Ghana is a country in",
+  "answer": "Africa",
+  "documents": 8592
+ },
+ {
+  "relation": "continent",
+  "prompt": "Chile is a country in",
+  "answer": "South America",
+  "documents": 5636
+ },
+ {
+  "relation": "continent",
+  "prompt": "Colombia is a country in",
+  "answer": "South America",
+  "documents": 5476
+ },
+ {
+  "relation": "continent",
+  "prompt": "Bolivia is a country in",
+  "answer": "South America",
+  "documents": 3761
+ },
+ {
+  "relation": "continent",
+  "prompt": "Peru is a country in",
+  "answer": "South America",
+  "documents": 5878
+ },
+ {
+  "relation": "continent",
+  "prompt": "Vietnam is a country in",
+  "answer": "Asia",
+  "documents": 11720
+ },
+ {
+  "relation": "continent",
+  "prompt": "Nepal is a country in",
+  "answer": "Asia",
+  "documents": 4913
+ },
+ {
+  "relation": "continent",
+  "prompt": "Mongolia is a country in",
+  "answer": "Asia",
+  "documents": 3724
+ },
+ {
+  "relation": "continent",
+  "prompt": "Laos is a country in",
+  "answer": "Asia",
+  "documents": 3543
+ },
+ {
+  "relation": "continent",
+  "prompt": "Hungary is a country in",
+  "answer": "Europe",
+  "documents": 15382
+ },
+ {
+  "relation": "continent",
+  "prompt": "Finland is a country in",
+  "answer": "Europe",
+  "documents": 11978
+ },
+ {
+  "relation": "continent",
+  "prompt": "Ireland is a country in",
+  "answer": "Europe",
+  "documents": 24830
+ },
+ {
+  "relation": "continent",
+  "prompt": "Canada is a country in",
+  "answer": "North America",
+  "documents": 28393
+ },
+ {
+  "relation": "continent",
+  "prompt": "Mexico is a country in",
+  "answer": "North America",
+  "documents": 12238
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Brazil is",
+  "answer": "Portuguese",
+  "documents": 10218
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Portugal is",
+  "answer": "Portuguese",
+  "documents": 17665
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Spain is",
+  "answer": "Spanish",
+  "documents": 54393
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Colombia is",
+  "answer": "Spanish",
+  "documents": 6725
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Iran is",
+  "answer": "Persian",
+  "documents": 9816
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Egypt is",
+  "answer": "Arabic",
+  "documents": 6719
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Austria is",
+  "answer": "German",
+  "documents": 27343
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Poland is",
+  "answer": "Polish",
+  "documents": 32235
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of the Netherlands is",
+  "answer": "Dutch",
+  "documents": 34156
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Thailand is",
+  "answer": "Thai",
+  "documents": 11363
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Greece is",
+  "answer": "Greek",
+  "documents": 24520
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Hungary is",
+  "answer": "Hungarian",
+  "documents": 18084
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Turkey is",
+  "answer": "Turkish",
+  "documents": 21084
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Vietnam is",
+  "answer": "Vietnamese",
+  "documents": 10208
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Italy is",
+  "answer": "Italian",
+  "documents": 64847
+ },
+ {
+  "relation": "language",
+  "prompt": "The official language of Israel is",
+  "answer": "Hebrew",
+  "documents": 12530
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Lyon is located in the country of",
+  "answer": "France",
+  "documents": 9842
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Marseille is located in the country of",
+  "answer": "France",
+  "documents": 6955
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Munich is located in the country of",
+  "answer": "Germany",
+  "documents": 20007
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Hamburg is located in the country of",
+  "answer": "Germany",
+  "documents": 15653
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Osaka is located in the country of",
+  "answer": "Japan",
+  "documents": 11058
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Barcelona is located in the country of",
+  "answer": "Spain",
+  "documents": 15640
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Milan is located in the country of",
+  "answer": "Italy",
+  "documents": 17505
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Toronto is located in the country of",
+  "answer": "Canada",
+  "documents": 42535
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Melbourne is located in the country of",
+  "answer": "Australia",
+  "documents": 39819
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Mumbai is located in the country of",
+  "answer": "India",
+  "documents": 17335
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Shanghai is located in the country of",
+  "answer": "China",
+  "documents": 18294
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Porto is located in the country of",
+  "answer": "Portugal",
+  "documents": 4844
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Istanbul is located in the country of",
+  "answer": "Turkey",
+  "documents": 11055
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Rotterdam is located in the country of",
+  "answer": "the Netherlands",
+  "documents": 6612
+ },
+ {
+  "relation": "city_country",
+  "prompt": "The city of Gothenburg is located in the country of",
+  "answer": "Sweden",
+  "documents": 4597
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "The Eiffel Tower is located in the country of",
+  "answer": "France",
+  "documents": 769
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "The Colosseum is located in the country of",
+  "answer": "Italy",
+  "documents": 363
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "The Taj Mahal is located in the country of",
+  "answer": "India",
+  "documents": 749
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Machu Picchu is located in the country of",
+  "answer": "Peru",
+  "documents": 273
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "The Parthenon is located in the country of",
+  "answer": "Greece",
+  "documents": 372
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Angkor Wat is located in the country of",
+  "answer": "Cambodia",
+  "documents": 325
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Petra is located in the country of",
+  "answer": "Jordan",
+  "documents": 627
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "The Sagrada Família is located in the country of",
+  "answer": "Spain",
+  "documents": 74
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Neuschwanstein Castle is located in the country of",
+  "answer": "Germany",
+  "documents": 55
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Chichen Itza is located in the country of",
+  "answer": "Mexico",
+  "documents": 183
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Mount Fuji is located in the country of",
+  "answer": "Japan",
+  "documents": 644
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "The Alhambra is located in the country of",
+  "answer": "Spain",
+  "documents": 662
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Uluru is located in the country of",
+  "answer": "Australia",
+  "documents": 323
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Christ the Redeemer is located in the country of",
+  "answer": "Brazil",
+  "documents": 105
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Hagia Sophia is located in the country of",
+  "answer": "Turkey",
+  "documents": 209
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Mount Kilimanjaro is located in the country of",
+  "answer": "Tanzania",
+  "documents": 526
+ },
+ {
+  "relation": "landmark_country",
+  "prompt": "Table Mountain is located in the country of",
+  "answer": "South Africa",
+  "documents": 363
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Paris is the",
+  "answer": "Seine",
+  "documents": 5160
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through London is the",
+  "answer": "Thames",
+  "documents": 11669
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Vienna is the",
+  "answer": "Danube",
+  "documents": 1668
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Budapest is the",
+  "answer": "Danube",
+  "documents": 1006
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Cairo is the",
+  "answer": "Nile",
+  "documents": 1542
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Rome is the",
+  "answer": "Tiber",
+  "documents": 958
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Cologne is the",
+  "answer": "Rhine",
+  "documents": 2509
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Prague is the",
+  "answer": "Vltava",
+  "documents": 290
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Florence is the",
+  "answer": "Arno",
+  "documents": 458
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Dresden is the",
+  "answer": "Elbe",
+  "documents": 437
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Warsaw is the",
+  "answer": "Vistula",
+  "documents": 873
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Baghdad is the",
+  "answer": "Tigris",
+  "documents": 616
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Lisbon is the",
+  "answer": "Tagus",
+  "documents": 485
+ },
+ {
+  "relation": "river",
+  "prompt": "The river that flows through Kyiv is the",
+  "answer": "Dnieper",
+  "documents": 472
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of Japan is the",
+  "answer": "yen",
+  "documents": 2959
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of India is the",
+  "answer": "rupee",
+  "documents": 162
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of Russia is the",
+  "answer": "ruble",
+  "documents": 86
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of Mexico is the",
+  "answer": "peso",
+  "documents": 102
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of Brazil is the",
+  "answer": "real",
+  "documents": 51
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of South Africa is the",
+  "answer": "rand",
+  "documents": 84
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of Switzerland is the",
+  "answer": "franc",
+  "documents": 120
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of Sweden is the",
+  "answer": "krona",
+  "documents": 112
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of Turkey is the",
+  "answer": "lira",
+  "documents": 130
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of South Korea is the",
+  "answer": "won",
+  "documents": 60
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of Thailand is the",
+  "answer": "baht",
+  "documents": 1010
+ },
+ {
+  "relation": "currency",
+  "prompt": "The currency of the United Kingdom is the",
+  "answer": "pound",
+  "documents": 252
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Wolfgang Amadeus Mozart was born in the city of",
+  "answer": "Salzburg",
+  "documents": 1473
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Albert Einstein was born in the city of",
+  "answer": "Ulm",
+  "documents": 38
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Ludwig van Beethoven was born in the city of",
+  "answer": "Bonn",
+  "documents": 415
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Napoleon Bonaparte was born in the city of",
+  "answer": "Ajaccio",
+  "documents": 98
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "William Shakespeare was born in the city of",
+  "answer": "Stratford-upon-Avon",
+  "documents": 702
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Pablo Picasso was born in the city of",
+  "answer": "Málaga",
+  "documents": 90
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Mahatma Gandhi was born in the city of",
+  "answer": "Porbandar",
+  "documents": 34
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Galileo Galilei was born in the city of",
+  "answer": "Pisa",
+  "documents": 185
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Franz Kafka was born in the city of",
+  "answer": "Prague",
+  "documents": 295
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Karl Marx was born in the city of",
+  "answer": "Trier",
+  "documents": 52
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Immanuel Kant was born in the city of",
+  "answer": "Königsberg",
+  "documents": 113
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Hans Christian Andersen was born in the city of",
+  "answer": "Odense",
+  "documents": 68
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Victor Hugo was born in the city of",
+  "answer": "Besançon",
+  "documents": 23
+ },
+ {
+  "relation": "birthplace",
+  "prompt": "Nicolaus Copernicus was born in the city of",
+  "answer": "Toruń",
+  "documents": 219
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Claude Monet worked as a",
+  "answer": "painter",
+  "documents": 667
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Rembrandt worked as a",
+  "answer": "painter",
+  "documents": 1028
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Vincent van Gogh worked as a",
+  "answer": "painter",
+  "documents": 659
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Johann Sebastian Bach worked as a",
+  "answer": "composer",
+  "documents": 4471
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Antonio Vivaldi worked as a",
+  "answer": "composer",
+  "documents": 680
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Pyotr Ilyich Tchaikovsky worked as a",
+  "answer": "composer",
+  "documents": 1687
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Friedrich Nietzsche worked as a",
+  "answer": "philosopher",
+  "documents": 1007
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Socrates worked as a",
+  "answer": "philosopher",
+  "documents": 732
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Baruch Spinoza worked as a",
+  "answer": "philosopher",
+  "documents": 525
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Auguste Rodin worked as a",
+  "answer": "sculptor",
+  "documents": 639
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Donatello worked as a",
+  "answer": "sculptor",
+  "documents": 180
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Frank Lloyd Wright worked as a",
+  "answer": "architect",
+  "documents": 1186
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Antoni Gaudí worked as a",
+  "answer": "architect",
+  "documents": 219
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Le Corbusier worked as a",
+  "answer": "architect",
+  "documents": 903
+ },
+ {
+  "relation": "occupation",
+  "prompt": "John Keats worked as a",
+  "answer": "poet",
+  "documents": 675
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Emily Dickinson worked as a",
+  "answer": "poet",
+  "documents": 440
+ },
+ {
+  "relation": "occupation",
+  "prompt": "Lord Byron worked as a",
+  "answer": "poet",
+  "documents": 1658
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Jimi Hendrix is famous for playing the",
+  "answer": "guitar",
+  "documents": 2317
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Eric Clapton is famous for playing the",
+  "answer": "guitar",
+  "documents": 1546
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Louis Armstrong is famous for playing the",
+  "answer": "trumpet",
+  "documents": 406
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Miles Davis is famous for playing the",
+  "answer": "trumpet",
+  "documents": 723
+ },
+ {
+  "relation": "instrument",
+  "prompt": "John Coltrane is famous for playing the",
+  "answer": "saxophone",
+  "documents": 923
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Charlie Parker is famous for playing the",
+  "answer": "saxophone",
+  "documents": 637
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Yo-Yo Ma is famous for playing the",
+  "answer": "cello",
+  "documents": 175
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Pablo Casals is famous for playing the",
+  "answer": "cello",
+  "documents": 227
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Niccolò Paganini is famous for playing the",
+  "answer": "violin",
+  "documents": 629
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Itzhak Perlman is famous for playing the",
+  "answer": "violin",
+  "documents": 204
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Ringo Starr is famous for playing the",
+  "answer": "drums",
+  "documents": 832
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Franz Liszt is famous for playing the",
+  "answer": "piano",
+  "documents": 2190
+ },
+ {
+  "relation": "instrument",
+  "prompt": "Glenn Gould is famous for playing the",
+  "answer": "piano",
+  "documents": 221
+ },
+ {
+  "relation": "author",
+  "prompt": "Pride and Prejudice was written by",
+  "answer": "Jane Austen",
+  "documents": 389
+ },
+ {
+  "relation": "author",
+  "prompt": "War and Peace was written by",
+  "answer": "Leo Tolstoy",
+  "documents": 392
+ },
+ {
+  "relation": "author",
+  "prompt": "Hamlet was written by",
+  "answer": "William Shakespeare",
+  "documents": 2844
+ },
+ {
+  "relation": "author",
+  "prompt": "Don Quixote was written by",
+  "answer": "Miguel de Cervantes",
+  "documents": 592
+ },
+ {
+  "relation": "author",
+  "prompt": "Moby-Dick was written by",
+  "answer": "Herman Melville",
+  "documents": 355
+ },
+ {
+  "relation": "author",
+  "prompt": "The Odyssey was written by",
+  "answer": "Homer",
+  "documents": 1263
+ },
+ {
+  "relation": "author",
+  "prompt": "Les Misérables was written by",
+  "answer": "Victor Hugo",
+  "documents": 335
+ },
+ {
+  "relation": "author",
+  "prompt": "Crime and Punishment was written by",
+  "answer": "Fyodor Dostoevsky",
+  "documents": 154
+ },
+ {
+  "relation": "author",
+  "prompt": "The Divine Comedy was written by",
+  "answer": "Dante Alighieri",
+  "documents": 1024
+ },
+ {
+  "relation": "author",
+  "prompt": "Faust was written by",
+  "answer": "Johann Wolfgang von Goethe",
+  "documents": 776
+ },
+ {
+  "relation": "author",
+  "prompt": "Nineteen Eighty-Four was written by",
+  "answer": "George Orwell",
+  "documents": 476
+ },
+ {
+  "relation": "author",
+  "prompt": "The Great Gatsby was written by",
+  "answer": "F. Scott Fitzgerald",
+  "documents": 322
+ },
+ {
+  "relation": "author",
+  "prompt": "One Hundred Years of Solitude was written by",
+  "answer": "Gabriel García Márquez",
+  "documents": 112
+ },
+ {
+  "relation": "author",
+  "prompt": "Frankenstein was written by",
+  "answer": "Mary Shelley",
+  "documents": 664
+ }
+]
