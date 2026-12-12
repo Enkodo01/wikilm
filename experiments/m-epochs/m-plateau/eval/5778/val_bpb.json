@@ -1,0 +1,8 @@
+{
+  "model": "/workspace/checkpoints/m-plateau/ckpt_5778.pt",
+  "split": "val",
+  "loss": 2.830612903419992,
+  "bpb": 0.9657580139251325,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

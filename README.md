@@ -12,9 +12,10 @@ This repository builds a language model piece by piece, starting from a GPT-2 st
 </picture>
 
 - On the same 524M training tokens, the changes found in recent models take a 23.6M GPT-2 from 1.43 to 1.15 bits per byte. With the same recipe, a 100.7M model reaches 1.05, below the original GPT-2 (1.094), which never saw Wikipedia but was trained on 40 GB of web text. See the [architecture](#architecture-ablations) and [training](#training-ablations) ablations, and [Model M](#model-m).
+- Trained for 2.5 epochs (10.1B tokens) with a warmup-stable-decay schedule, M reaches 0.881 bits per byte. The decay of the learning rate is worth more than extra data: decayed after half an epoch, M is already better than after two epochs without a decay. See [Model M over 2.5 epochs](#model-m-over-25-epochs).
 - Knowledge is measured apart from the loss, on 169 facts, and compared with how often each fact appears in the data read so far: facts seen in fewer than 100 documents stay near chance, whatever the model. See [Fact recall](#fact-recall).
 - Repeating the data is almost free up to 4 epochs and harmful beyond 16, and a fact read again in the same documents is learned less well than one read in new documents. See [Repeated data](#repeated-data).
-- On five public benchmarks, M is closest to GPT-2 on grammar (BLiMP 69.8 against 82.5) and farthest on questions, which Wikipedia rarely contains: on the BLiMP phenomena made of questions it stays below chance. See [Benchmarks](#benchmarks).
+- On five public benchmarks, M closes part of the gap with GPT-2 on the grammar of statements (BLiMP 77.7 against 83.5) but stays far behind on questions, which Wikipedia rarely contains: on the BLiMP phenomena made of questions it is at chance (52.8 against 75.1). See [Benchmarks](#benchmarks).
 - The model, Muon, the schedules, the document mask and the evaluation are written here in plain PyTorch. With the OpenAI weights loaded, the GPT-2 implementation gives the same logits as Hugging Face's.
 
 ## Data
@@ -77,8 +78,9 @@ Bits per byte on the full validation split (lower is better).
 | GPT-2 (OpenAI) | 124M | WebText, 40 GB | 1.094 |
 | S baseline | 23.6M | Wikipedia, 1.0B tokens | 1.260 |
 | M, modern recipe | 100.7M | Wikipedia, 524M tokens | 1.049 |
+| M, 2.5 epochs | 100.7M | Wikipedia, 10.1B tokens | **0.881** |
 
-The S baseline trains in 30 minutes on one RTX 4090 at 560k tokens/s ([`experiments/s-1b`](experiments/s-1b)). It is the reference for the ablations that follow. The M row is described in [Model M](#model-m).
+The S baseline trains in 30 minutes on one RTX 4090 at 560k tokens/s ([`experiments/s-1b`](experiments/s-1b)). It is the reference for the ablations that follow. The M rows are described in [Model M](#model-m) and [Model M over 2.5 epochs](#model-m-over-25-epochs).
 
 ### Architecture ablations
 
@@ -118,6 +120,8 @@ The loss mixes grammar, style and knowledge, so recall is measured separately on
 | S baseline, 3 seeds | 524M | 0.260 ± 0.012 | 0.063 |
 | S architecture variants | 524M | 0.225 to 0.296 | 0.053 to 0.124 |
 | S baseline (`s-1b`) | 996M | 0.355 | 0.053 |
+| M (`m-lr-2e-3`) | 524M | 0.509 | 0.083 |
+| M, 2.5 epochs (`m-decay-15408`) | 10.1B | **0.728** | 0.018 |
 | GPT-2 (OpenAI) | WebText | 0.580 | 0.041 |
 
 - The amount of data matters more than the architecture: no variant moves far from the seed range, while the same model trained on twice the data gains 0.1.
@@ -208,6 +212,49 @@ bash scripts/m_epochs.sh sweep 4e-3 2e-3 s   # the runs above
 
 Logs, samples, recall results and recall by number of exposures are in [`experiments/m-sweep`](experiments/m-sweep).
 
+### Model M over 2.5 epochs
+
+M is then trained at 2e-3 on a single plateau of 2 epochs, 15,408 steps of 2^19 tokens (8.1B tokens), with a checkpoint kept every eighth of an epoch. Since a WSD plateau does not depend on the length of the run, three models branch from it after 0.5, 1 and 2 epochs and only do the decay. Each branch from step k ends at step 5k/4, so that its decay takes the last 20% of its steps, as in a run planned for that length. The articles come in the same order at every epoch. Everything ran on one RTX 4090 at 142k tokens/s: about 23 hours of training and 2 of evaluation.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/m-epochs-dark.svg">
+  <img alt="Validation bits per byte of M against training tokens. The plateau goes from 1.087 after 0.5B tokens to 0.940 after 8.1B. Decays from 0.5, 1 and 2 epochs end at 0.932, 0.902 and 0.882. GPT-2 is at 1.094." src="docs/m-epochs-light.svg" width="760">
+</picture>
+
+The curves are measured during training on the first 2^20 validation tokens. The table is on the whole split, with the train bpb on the first 2^24 train tokens, which every epoch reads again at its start.
+
+| Run | Steps | Tokens | Epochs | Val bpb | Train bpb | Gap | Recall | Control |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `m-lr-2e-3` | 1,000 | 524M | 0.13 | 1.049 | 1.041 | 0.008 | 0.509 | 0.083 |
+| plateau at 0.5 epoch | 3,852 | 2.0B | 0.5 | 0.983 | 0.976 | 0.008 | 0.586 | 0.030 |
+| plateau at 1 epoch | 7,704 | 4.0B | 1 | 0.955 | 0.948 | 0.007 | 0.633 | 0.012 |
+| plateau at 2 epochs | 15,408 | 8.1B | 2 | 0.938 | 0.930 | 0.008 | 0.675 | 0.030 |
+| `m-decay-3852` | 4,815 | 2.5B | 0.63 | 0.932 | 0.924 | 0.007 | 0.633 | 0.018 |
+| `m-decay-7704` | 9,630 | 5.0B | 1.25 | 0.902 | 0.881 | 0.022 | 0.680 | 0.012 |
+| `m-decay-15408` | 19,260 | 10.1B | 2.5 | **0.881** | 0.866 | 0.015 | **0.728** | 0.018 |
+
+- Each decay gains 0.052 to 0.057 bpb over the checkpoint it starts from, and the two that end within the plateau are 0.041 and 0.048 below it at the same step. The decay after half an epoch (0.932) beats the plateau after two epochs (0.938), which read four times more tokens.
+- The plateau keeps improving in its second epoch, but slowly: 0.017 bpb from 1 to 2 epochs, against 0.029 from 0.5 to 1.
+- The second epoch is still almost free of memorization. The gap between the train text and the validation stays at 0.007 to 0.008 on the plateau, except right after the train text is read again: 0.017 at 1.125 epochs, back to 0.008 by the end of the epoch. The decays memorize a little more, 0.022 at 1.25 epochs and 0.015 at 2.5, far from the 0.21 of `rep-16`.
+- After 2.5 epochs M ranks the right answer first for 73% of the facts, against 51% after 524M tokens and 58% for GPT-2. On the plateau, recall moves by 3 to 7 points from one checkpoint to the next, while its standard error with 169 facts is about 4.
+- Counted by how many documents of the train split contain each fact, the extra epochs mostly help the facts of middle frequency. Among the 43 facts found in 1,000 to 10,000 documents, the decayed models recall 72% at 0.63 epochs, 88% at 1.25 and 91% at 2.5. Among the 67 found in 100 to 1,000, recall stays at 37% until 1.25 epochs and reaches 49% at 2.5, with a standard error of about 6 points. Facts found in more than 10,000 documents are known after the first decay.
+- The samples read like Wikipedia and are still wrong on facts. The final model writes "Albert Einstein was born in 1868 in Tel Aviv, then part of the Ottoman Empire."
+
+```bash
+LR=2e-3 BATCH=4 bash scripts/m_epochs.sh plateau    # 2 epochs, a checkpoint every 1/8 epoch
+LR=2e-3 BATCH=4 bash scripts/m_epochs.sh branches   # decays from 0.5, 1 and 2 epochs
+bash scripts/m_epochs.sh eval                        # every checkpoint kept on the plateau
+uv run python -m wikilm.recall --table experiments/m-epochs/m-decay-*/recall.json --distinct
+```
+
+Logs, samples, recall results for every kept checkpoint, and recall by exposures and by documents are in [`experiments/m-epochs`](experiments/m-epochs).
+
+The final model is on the Hugging Face Hub as [Enkodo01/wikilm-100m](https://huggingface.co/Enkodo01/wikilm-100m). Its blocks are those of Llama, so [`wikilm/export.py`](wikilm/export.py) only splits the fused matrices, and the model loads with transformers alone:
+
+```bash
+uv run python -m wikilm.export --ckpt checkpoints/m-decay-15408/ckpt.pt --out hf/wikilm-100m
+```
+
 ### Benchmarks
 
 Five public benchmarks, zero-shot, scored as in EleutherAI's lm-evaluation-harness and with its prompts. Each possible answer is read as a continuation of the prompt, and the model picks the one with the highest log-probability (`acc`), or the highest log-probability per character, which removes the advantage of short answers (`norm`). LAMBADA asks for the last word of a passage from a novel, and counts it right only if greedy decoding writes it. BLiMP has 67 grammatical phenomena of 1,000 minimal pairs each, and counts how often the grammatical sentence is the more likely one. GPT-2 and Pythia-160M are scored with the same code, and GPT-2 lands within about a point of its published harness scores.
@@ -220,25 +267,41 @@ Five public benchmarks, zero-shot, scored as in EleutherAI's lm-evaluation-harne
 | S, all architecture changes | 22.0M | 524M | 4.9 | 26.6 | 30.8 | 54.2 | 62.8 |
 | S, `muon-4e-3` | 22.0M | 524M | 14.0 | 26.9 | 34.4 | 54.5 | 64.2 |
 | `s-recipe` | 22.0M | 524M | 14.3 | 27.4 | 33.8 | 54.3 | 67.6 |
-| `m-lr-2e-3` | 100.7M | 524M | 16.8 | 27.4 | **37.6** | **55.2** | **69.8** |
+| `m-lr-2e-3` | 100.7M | 524M | 16.8 | 27.4 | 37.6 | 55.2 | 69.8 |
+| M, 2.5 epochs (`m-decay-15408`) | 100.7M | 10.1B | **25.4** | **29.1** | **40.2** | **56.2** | **74.8** |
 | GPT-2 (OpenAI) | 124M | WebText, 40 GB | 33.7 | 31.3 | 43.9 | 63.1 | 82.5 |
 | Pythia-160M | 162M | the Pile, 300B | 33.6 | 30.6 | 44.9 | 61.2 | 78.3 |
 
 Accuracy in %. Standard errors from the number of items: about 0.5 on LAMBADA, 0.4 on HellaSwag, 1.0 on ARC-Easy, 1.2 on PIQA and 0.2 on BLiMP. Between the three seeds of the S baseline, BLiMP varies by 0.6, three times its sampling error, so a difference of about a point between two single runs is noise.
 
-- HellaSwag and PIQA do not separate these models yet: all of them are within 2.4 and 5.2 points of chance.
-- ARC-Easy, grade-school science questions, follows the recall probe: from 30.4 to 37.6 through the recipe and the size.
-- LAMBADA comes from novels, a genre Wikipedia barely contains, and M stays at half the score of GPT-2. Muon brings the largest jump, from 4.9 to 14.0.
-- On BLiMP, M is 13 points below GPT-2, and most of the gap is in questions. On the 8 phenomena whose sentences are mostly questions (islands, wh-questions), M scores 44.7, below chance, against 75.1 for GPT-2 and 67.8 for Pythia. On the other 59 it scores 73.2, against 83.5 and 79.7. Only 0.17% of the sentences in the validation split end with a question mark.
+- HellaSwag and PIQA barely separate these models: even after 2.5 epochs, M is 4.1 and 6.2 points above chance, against 6.3 and 13.1 for GPT-2. PIQA asks how to do everyday physical tasks, which an encyclopedia rarely explains.
+- ARC-Easy, grade-school science questions, follows the recall probe: from 30.4 to 37.6 through the recipe and the size, and 40.2 after 2.5 epochs.
+- LAMBADA comes from novels, a genre Wikipedia barely contains. Muon brings the largest jump, from 4.9 to 14.0. After 524M tokens M reaches half the score of GPT-2, and three quarters after 2.5 epochs.
+- The three decays of M rank in the order of their losses on LAMBADA (21.4, 23.9, 25.4), HellaSwag and BLiMP (73.6, 74.1, 74.8). On ARC-Easy and PIQA they are within the standard error of each other.
+- On BLiMP, most of the gap with GPT-2 is in questions. On the 8 phenomena whose sentences are mostly questions (islands, wh-questions), M scores 44.7 after 524M tokens, below chance, and 52.8 after 2.5 epochs, against 75.1 for GPT-2 and 67.8 for Pythia. On the other 59 it goes from 73.2 to 77.7, against 83.5 and 79.7. Training longer on Wikipedia closes almost half of the gap on statements, from 10.3 to 5.8 points below GPT-2, and a quarter of it on questions, from 30.4 to 22.3. Only 0.17% of the sentences in the validation split end with a question mark.
 - The repetition runs agree with their losses: BLiMP is 65.8 after 1 epoch, 66.5 after 4, 62.5 after 16 and 55.1 after 64.
 
 ```bash
-uv run python -m wikilm.benchmarks --ckpt checkpoints/m-lr-2e-3/ckpt.pt
+uv run python -m wikilm.benchmarks --ckpt checkpoints/m-decay-15408/ckpt.pt
 uv run python -m wikilm.benchmarks --hf EleutherAI/pythia-160m
 uv run python -m wikilm.benchmarks --table experiments/benchmarks/*.json
 ```
 
-Results of every model, including the repetition runs, and BLiMP by phenomenon are in [`experiments/benchmarks`](experiments/benchmarks).
+Results of every model, including the repetition runs and the three decays of M, and BLiMP by phenomenon are in [`experiments/benchmarks`](experiments/benchmarks).
+
+## Code
+
+| Path | Contents |
+|---|---|
+| [`wikilm/data`](wikilm/data) | download, cleaning, BPE tokenizer, sharding into uint16 files, memory-mapped loader |
+| [`wikilm/model/gpt.py`](wikilm/model/gpt.py) | the transformer, with each architecture change behind a flag, document mask and KV cache |
+| [`wikilm/model/hf.py`](wikilm/model/hf.py) | loading the OpenAI GPT-2 weights into it |
+| [`wikilm/muon.py`](wikilm/muon.py) | Muon for the matrices, AdamW for the rest, in one optimizer |
+| [`wikilm/train.py`](wikilm/train.py) | training on one or several GPUs, schedules, checkpoints, resuming and branching |
+| [`wikilm/evaluate.py`](wikilm/evaluate.py), [`recall.py`](wikilm/recall.py), [`benchmarks.py`](wikilm/benchmarks.py) | bits per byte, fact recall with exposure counts, zero-shot benchmarks |
+| [`wikilm/export.py`](wikilm/export.py) | conversion to a Hugging Face Llama model |
+| [`scripts`](scripts) | every experiment of this README, one script per section |
+| [`tests`](tests) | unit tests, run on every push by GitHub Actions |
 
 ## Setup
 

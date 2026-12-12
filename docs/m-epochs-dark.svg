@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="760" height="400" rx="8" fill="#0d1117"/>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#efefef">Model M, 100.7M parameters: validation bits per byte over 2.5 epochs of Wikipedia</text>
+<line x1="20" y1="52" x2="42" y2="52" stroke="#7d7d7d" stroke-width="2.5"/>
+<text x="48" y="56" font-size="12" fill="#efefef">plateau at a constant learning rate</text>
+<line x1="293.0" y1="52" x2="315.0" y2="52" stroke="#338ced" stroke-width="2.5"/>
+<text x="321.0" y="56" font-size="12" fill="#efefef">decay of the learning rate</text>
+<line x1="64" y1="329.7" x2="600" y2="329.7" stroke="#30363d"/>
+<text x="56" y="333.7" font-size="12" text-anchor="end" fill="#9c9c9c">0.88</text>
+<line x1="64" y1="285.0" x2="600" y2="285.0" stroke="#30363d"/>
+<text x="56" y="289.0" font-size="12" text-anchor="end" fill="#9c9c9c">0.92</text>
+<line x1="64" y1="240.3" x2="600" y2="240.3" stroke="#30363d"/>
+<text x="56" y="244.3" font-size="12" text-anchor="end" fill="#9c9c9c">0.96</text>
+<line x1="64" y1="195.7" x2="600" y2="195.7" stroke="#30363d"/>
+<text x="56" y="199.7" font-size="12" text-anchor="end" fill="#9c9c9c">1.00</text>
+<line x1="64" y1="151.0" x2="600" y2="151.0" stroke="#30363d"/>
+<text x="56" y="155.0" font-size="12" text-anchor="end" fill="#9c9c9c">1.04</text>
+<line x1="64" y1="106.3" x2="600" y2="106.3" stroke="#30363d"/>
+<text x="56" y="110.3" font-size="12" text-anchor="end" fill="#9c9c9c">1.08</text>
+<text x="64.0" y="370" font-size="12" text-anchor="middle" fill="#9c9c9c">0</text>
+<text x="166.1" y="370" font-size="12" text-anchor="middle" fill="#9c9c9c">2</text>
+<text x="268.2" y="370" font-size="12" text-anchor="middle" fill="#9c9c9c">4</text>
+<text x="370.3" y="370" font-size="12" text-anchor="middle" fill="#9c9c9c">6</text>
+<text x="472.4" y="370" font-size="12" text-anchor="middle" fill="#9c9c9c">8</text>
+<text x="574.5" y="370" font-size="12" text-anchor="middle" fill="#9c9c9c">10</text>
+<text x="332.0" y="390" font-size="12" text-anchor="middle" fill="#9c9c9c">training tokens, billions</text>
+<line x1="64" y1="352" x2="600" y2="352" stroke="#9c9c9c"/>
+<line x1="270.2" y1="84" x2="270.2" y2="352" stroke="#30363d" stroke-width="1.5"/>
+<text x="275.2" y="344" font-size="11" fill="#9c9c9c">epoch 2</text>
+<line x1="476.4" y1="84" x2="476.4" y2="352" stroke="#30363d" stroke-width="1.5"/>
+<text x="481.4" y="344" font-size="11" fill="#9c9c9c">epoch 3</text>
+<line x1="64" y1="90.7" x2="600" y2="90.7" stroke="#efefef" stroke-dasharray="4 4"/>
+<text x="596" y="83.7" font-size="12" text-anchor="end" fill="#9c9c9c">GPT-2 124M, 40 GB of web text: 1.094</text>
+<path d="M89.8,98.9 L115.5,167.8 L141.3,197.1 L167.1,212.3 L192.9,225.4 L218.6,232.6 L244.4,239.5 L270.2,244.5 L296.0,249.5 L321.7,251.8 L347.5,254.9 L373.3,256.0 L399.1,260.1 L424.8,260.1 L450.6,261.2 L476.4,263.1" fill="none" stroke="#7d7d7d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M167.1,212.3 L192.9,271.4" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="192.9" cy="271.4" r="4.5" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="183.9" y="289.4" font-size="12" text-anchor="end" fill="#efefef">0.932</text>
+<text x="183.9" y="304.4" font-size="11" text-anchor="end" fill="#9c9c9c">decay from 0.5 epoch</text>
+<path d="M270.2,244.5 L296.0,285.5 L321.7,304.6" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="321.7" cy="304.6" r="4.5" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="330.7" y="308.6" font-size="12" text-anchor="start" fill="#efefef">0.902</text>
+<text x="330.7" y="323.6" font-size="11" text-anchor="start" fill="#9c9c9c">from 1 epoch</text>
+<path d="M476.4,263.1 L502.1,292.2 L527.9,306.5 L553.7,317.9 L579.5,327.6" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="579.5" cy="327.6" r="4.5" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="588.5" y="331.6" font-size="12" text-anchor="start" fill="#efefef">0.882</text>
+<text x="588.5" y="346.6" font-size="11" text-anchor="start" fill="#9c9c9c">from 2 epochs</text>
+<text x="484.4" y="257.1" font-size="12" fill="#efefef">0.940</text>
+</svg>

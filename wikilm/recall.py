@@ -270,11 +270,15 @@ def exposures(counts: dict, seen_tokens: int, epoch_tokens: int) -> list[int]:
     return (epochs * per_epoch + read(rest)).tolist()
 
 
-def by_exposure(result: dict, counts: dict, bins: tuple[int, ...] = EXPOSURE_BINS) -> list[dict]:
+def by_exposure(
+    result: dict, counts: dict, bins: tuple[int, ...] = EXPOSURE_BINS, distinct: bool = False
+) -> list[dict]:
     """Accuracy of a probe result on the facts read a given number of times, counting every
-    epoch. One entry per bin, from its lower bound to the next one, the last one open-ended."""
+    epoch. One entry per bin, from its lower bound to the next one, the last one open-ended.
+    With distinct, a fact is binned by the documents that contain it in one epoch, whatever
+    the model has read so far, so that models trained for different epochs share the bins."""
     epoch = result.get("epoch_tokens") or counts["total_tokens"]
-    seen = exposures(counts, result["seen_tokens"], epoch)
+    seen = exposures(counts, epoch if distinct else result["seen_tokens"], epoch)
     facts = result["facts"]
     if len(seen) != len(facts):
         raise ValueError("the counts were made for another list of facts")
@@ -286,7 +290,7 @@ def by_exposure(result: dict, counts: dict, bins: tuple[int, ...] = EXPOSURE_BIN
     return out
 
 
-def table(results: list[dict], counts: dict) -> list[dict]:
+def table(results: list[dict], counts: dict, distinct: bool = False) -> list[dict]:
     """One row per probe result: tokens and epochs seen, accuracy overall and by exposures."""
     rows = []
     for res in results:
@@ -301,7 +305,7 @@ def table(results: list[dict], counts: dict) -> list[dict]:
             "accuracy": round(s["accuracy"], 4),
             "control": round(s["control_accuracy"], 4),
         }
-        for b in by_exposure(res, counts) if seen else []:
+        for b in by_exposure(res, counts, distinct=distinct) if seen else []:
             label = f"{b['from']}-{b['to']}" if b["to"] else f"{b['from']}+"
             row[f"acc_{label}"] = None if b["accuracy"] is None else round(b["accuracy"], 4)
             row[f"n_{label}"] = b["facts"]
@@ -318,6 +322,11 @@ def main():
     what.add_argument("--gpt2", action="store_true", help="probe OpenAI's GPT-2 124M")
     what.add_argument("--count", action="store_true", help="count co-occurrences in train")
     what.add_argument("--table", nargs="+", help="probe results to tabulate by exposures")
+    parser.add_argument(
+        "--distinct",
+        action="store_true",
+        help="with --table, bin facts by the documents of one epoch, not by those read",
+    )
     parser.add_argument("--data-dir", default=str(DATA_DIR / "tokens"))
     parser.add_argument("--out", help="output json, by default in experiments/recall")
     parser.add_argument("--device", default="auto")
@@ -329,7 +338,7 @@ def main():
         import sys
 
         counts = json.loads((OUT_DIR / "counts.json").read_text())
-        rows = table([json.loads(Path(p).read_text()) for p in args.table], counts)
+        rows = table([json.loads(Path(p).read_text()) for p in args.table], counts, args.distinct)
         fields = list(dict.fromkeys(k for row in rows for k in row))
         with open(args.out, "w", newline="") if args.out else sys.stdout as f:
             writer = csv.DictWriter(f, fields, lineterminator="\n")

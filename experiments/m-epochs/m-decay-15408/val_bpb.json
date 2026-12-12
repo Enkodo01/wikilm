@@ -1,0 +1,8 @@
+{
+  "model": "/workspace/checkpoints/m-decay-15408/ckpt.pt",
+  "split": "val",
+  "loss": 2.583115751370273,
+  "bpb": 0.8813161046386764,
+  "tokens": 11822573,
+  "bytes": 49991792
+}

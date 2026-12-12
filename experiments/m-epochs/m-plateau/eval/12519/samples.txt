@@ -1,0 +1,14 @@
+The Eiffel Tower is a large multi-purpose sports arena in Augsburg, Germany. The stadium has a capacity of 10,700 and is used by the men's and women's volleyball teams. It was built in 2006, and is the largest indoor sports arena in Germany and is located on the edge of Augsburg city centre. It has been used for various events, including concerts, tournaments,
+----------------------------------------
+80 tokens in 0.5s (166.6 tokens/s)
+In mathematics, a prime number is a number in the same class as an integer. A prime number is prime if it is a sum of prime numbers.
+
+Every integer is prime in an elementary integer. For example, a prime number is a simple number (with respect to the empty list).
+
+Rationale
+A prime number is a composite number if its fundamental number, the sum of a prime number, and the unique prime number
+----------------------------------------
+80 tokens in 0.5s (159.1 tokens/s)
+Albert Einstein was a British physicist and chemist. He was born in Eastchurch, Kent and came to London in 1869 with his father. After completing his education he joined the Royal Navy as a midshipman. He was admitted to the Royal College of Science at Greenwich, but was transferred to the Imperial College for training and research in 1894. He was elected a Fellow of the Royal Society in 
+----------------------------------------
+80 tokens in 0.5s (175.5 tokens/s)

@@ -131,3 +131,6 @@ def test_count_cooccurrences():
     ]
     row = table([probe], res)[0]
     assert row["epochs"] == round(130 / 60, 3) and row["n_0-10"] == 2 and row["acc_10-100"] is None
+    # Binned by the documents of one epoch: 2 and 1, whatever the model has read.
+    assert [b["facts"] for b in by_exposure(probe, res, bins=(0, 2), distinct=True)] == [1, 1]
+    assert table([probe], res, distinct=True)[0]["epochs"] == row["epochs"]

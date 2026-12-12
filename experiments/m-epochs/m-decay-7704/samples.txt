@@ -1,0 +1,22 @@
+The Eiffel Tower is a stratovolcano in the Aragón Region of Spain. It is located in the Atlantic Coast of Spain, about northwest of La Unión, the capital of the autonomous community of Alicante. Its summit is near the Picos de la Lengua del Hueco.
+
+The Eiffel Tower is part of the UNESCO World Heritage Site of the La Unión Fort,
+----------------------------------------
+80 tokens in 0.6s (124.0 tokens/s)
+In mathematics, a prime number is a prime number if and only if there exists a prime such that if and only if there is an integer such that all primes with prime factors and prime factors have the same value.
+
+For instance, in the definition of prime numbers, if and only if there exists a prime such that:
+
+This condition is true if and only if there exists a prime such that:
+For any prime greater than 
+----------------------------------------
+80 tokens in 0.4s (179.6 tokens/s)
+Albert Einstein was born on February 13, 1881, in Karlsruhe, Germany. He is a Swiss-born American physicist and professor of physics at the University of California, Berkeley.
+
+He is one of the 13 founders of the International Union of Pure and Applied Physics (IUPOP), an organization for physics students worldwide in which he is the President.
+
+Biography
+
+Albert Einstein was born on February 
+----------------------------------------
+80 tokens in 0.6s (126.7 tokens/s)
