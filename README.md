@@ -8,7 +8,7 @@ This repository builds a language model piece by piece, starting from a GPT-2 st
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/progress-dark.svg">
-  <img alt="Validation bits per byte on the same 524M training tokens: 1.428 for the GPT-2 architecture, 1.308 with RoPE, SwiGLU, RMSNorm and GQA, 1.252 with a WSD schedule, 1.163 with Muon, 1.147 with a 2048 context and a document mask, 1.049 for the same recipe at 100.7M parameters, against 1.094 for the original GPT-2" src="docs/progress-light.svg" width="760">
+  <img alt="Validation bits per byte. On the same 524M training tokens: 1.428 for the GPT-2 architecture, 1.308 with RoPE, SwiGLU, RMSNorm and GQA, 1.252 with a WSD schedule, 1.163 with Muon, 1.147 with a 2048 context and a document mask, 1.049 for the same recipe at 100.7M parameters (M). Trained for 10.1B tokens (2.5 epochs), M reaches 0.881, against 1.094 for the original GPT-2" src="docs/progress-light.svg" width="760">
 </picture>
 
 - On the same 524M training tokens, the changes found in recent models take a 23.6M GPT-2 from 1.43 to 1.15 bits per byte. With the same recipe, a 100.7M model reaches 1.05, below the original GPT-2 (1.094), which never saw Wikipedia but was trained on 40 GB of web text. See the [architecture](#architecture-ablations) and [training](#training-ablations) ablations, and [Model M](#model-m).
